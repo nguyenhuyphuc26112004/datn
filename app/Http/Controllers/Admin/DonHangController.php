@@ -117,74 +117,89 @@ class DonHangController extends Controller
     }
 
     public function update(Request $request, $id){
-        $donHang = DonHang::findOrFail($id);
-        $request->validate([
-            'diaChi' => 'required|string|max:255',
-            'sdt' => ['required', 'string', 'regex:/^(0[0-9]{9}|84[0-9]{9,10})$/'],
-            'trangThai' => 'required|string',
-            'trangThaiThanhToan' => 'required|string',
-        ], [
-            'diaChi.required' => 'Địa chỉ giao hàng không được để trống.',
-            'diaChi.max' => 'Địa chỉ quá dài, vui lòng nhập dưới 255 ký tự.',
-            'sdt.required' => 'Số điện thoại không được để trống.',
-            'sdt.regex' => 'Số điện thoại không hợp lệ.',
-        ]);
+        $trangThaiBanDau = $request->input('trang_thai_ban_dau');
+        $trangThaiMoi = $request->input('trang_thai');
+        $trangThaiThanhToan = $request->input('trang_thai_thanh_toan');
 
-        $diaChi = $request->input('diaChi');
-        $sdt = $request->input('sdt');
-        $trangThaiMoi = $request->input('trangThai');
-        $trangThaiThanhToan = $request->input('trangThaiThanhToan');
-
-        $lichSu = $donHang->lichSuThanhToan()->first();
-
-        if (
-            $donHang->trang_thai !== 'Đã hủy'
-            && $trangThaiMoi === 'Đã hủy'
-            && $lichSu
-            && $lichSu->pt_thanh_toan === 'ONLINE'
-            && $lichSu->trang_thai_thanh_toan === 'Đã thanh toán'
+        $result = DB::transaction(function () use (
+            $id,
+            $trangThaiBanDau,
+            $trangThaiMoi,
+            $trangThaiThanhToan
         ) {
-            return back()->withInput()
+            $donHang = DonHang::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($donHang->trang_thai === 'Đã nhận hàng' && $trangThaiMoi !== 'Đã nhận hàng') {
+                return 'received';
+            }
+
+            if ($donHang->trang_thai !== $trangThaiBanDau) {
+                return 'conflict';
+            }
+
+            $lichSu = LichSuThanhToan::where('id_don_hang', $donHang->id)
+                ->lockForUpdate()->first();
+            if ($lichSu && $lichSu->trang_thai_thanh_toan === 'Đã thanh toán') {
+                $trangThaiThanhToan = 'Đã thanh toán';
+            }
+
+            if (
+                $donHang->trang_thai !== 'Đã hủy'
+                && $trangThaiMoi === 'Đã hủy'
+                && $lichSu
+                && $lichSu->pt_thanh_toan === 'ONLINE'
+                && $lichSu->trang_thai_thanh_toan === 'Đã thanh toán'
+            ) {
+                return 'paid_online';
+            }
+
+            if ($trangThaiMoi === 'Đã hủy') {
+                if ($donHang->trang_thai !== 'Đã hủy') {
+                    $this->refundStockAndPromotion($donHang);
+                }
+
+                if ($trangThaiThanhToan !== 'Đã thanh toán') {
+                    $trangThaiThanhToan = 'Đã hủy';
+                }
+            }
+
+            $thongTinDonHang = [
+                'trang_thai' => $trangThaiMoi,
+            ];
+
+            if ($donHang->trang_thai !== 'Đã nhận hàng' && $trangThaiMoi === 'Đã nhận hàng') {
+                $trangThaiThanhToan = 'Đã thanh toán';
+                $thongTinDonHang['het_han_tra_hang'] = now()->addDays(1);
+            }
+
+            $donHang->update($thongTinDonHang);
+
+            if ($lichSu) {
+                $lichSu->update([
+                    'trang_thai_thanh_toan' => $trangThaiThanhToan,
+                    'thoi_gian_thanh_toan' => $trangThaiThanhToan === 'Đã thanh toán'
+                        ? ($lichSu->thoi_gian_thanh_toan ?? now())
+                        : null,
+                ]);
+            }
+
+            return 'updated';
+        });
+
+        if ($result === 'conflict') {
+            return back()
+                ->with('error', 'Đơn hàng vừa được cập nhật bởi người khác. Vui lòng tải lại trang trước khi cập nhật.');
+        }
+
+        if ($result === 'paid_online') {
+            return back()
                 ->with('error', 'Không thể hủy đơn hàng đã thanh toán online.');
         }
-
-        if ($donHang->trang_thai !== 'Đã hủy' && $trangThaiMoi === 'Đã hủy') {
-            DB::transaction(function () use ($id) {
-                $donHang = DonHang::whereKey($id)->lockForUpdate()->firstOrFail();
-                if ($donHang->trang_thai === 'Đã hủy') {
-                    return;
-                }
-                $this->refundStockAndPromotion($donHang);
-                $donHang->update(['trang_thai' => 'Đã hủy']);
-            });
-        }
-
-        if ($trangThaiMoi === 'Đã hủy' && $trangThaiThanhToan !== 'Đã thanh toán') {
-            $trangThaiThanhToan = 'Đã hủy';
-        }
-
-        $thongTinDonHang = [
-            'dia_chi' => $diaChi,
-            'sdt' => $sdt,
-            'trang_thai' => $trangThaiMoi,
-        ];
-
-        if ($donHang->trang_thai !== 'Đã nhận hàng' && $trangThaiMoi === 'Đã nhận hàng') {
-            $trangThaiThanhToan = 'Đã thanh toán';
-            $thongTinDonHang['het_han_tra_hang'] = now()->addDays(1);
-        }
-
-        $donHang->update($thongTinDonHang);
-
-        if ($lichSu) {
-            $lichSu->update([
-                'trang_thai_thanh_toan' => $trangThaiThanhToan,
-                'thoi_gian_thanh_toan' => $trangThaiThanhToan === 'Đã thanh toán'
-                    ? ($lichSu->thoi_gian_thanh_toan ?? now())
-                    : null,
-            ]);
-        }
         
+        if ($result === 'received') {
+            return back()
+                ->with('error', 'Không thể thay đổi trạng thái của đơn hàng đã nhận hàng.');
+        }
+
         return redirect()->route('admin.donhang.index', $request->query())
             ->with('success', 'Cập nhật đơn hàng thành công!');
     }

@@ -115,6 +115,36 @@ class CartController extends Controller
         return view('client.cart', compact('gioHang', 'cTGioHangs'));
     }
 
+    public function update(Request $request)
+    {
+        if (!session()->has('idNguoiDung')) {
+            return redirect()->route('client.dangNhap')->with('errorLogin', 'Vui lòng đăng nhập để cập nhật giỏ hàng!');
+        }
+
+        $validated = $request->validate([
+            'so_luong' => 'required|integer|min:1',
+        ], [
+            'so_luong.required' => 'Vui lòng nhập số lượng sản phẩm.',
+            'so_luong.integer' => 'Số lượng sản phẩm phải là số nguyên.',
+            'so_luong.min' => 'Số lượng sản phẩm tối thiểu là 1.',
+        ]);
+
+        $gioHang = GioHang::where('id_nguoi_dung', session('idNguoiDung'))->firstOrFail();
+
+        $idSanPham = $request->input('id_san_pham');
+        $sanPham = SanPham::findOrFail($idSanPham);
+
+        $cartItem = CtGioHang::where('id_gio_hang', $gioHang->id)
+            ->where('id_san_pham', $idSanPham)
+            ->firstOrFail();
+
+        if ($validated['so_luong'] > $sanPham->so_luong) {
+            return back()->with('errorCart', "Số lượng đặt vượt quá tồn kho! Sản phẩm '{$sanPham->ten}' chỉ còn lại {$sanPham->so_luong} sản phẩm.");
+        }
+        $cartItem->update(['so_luong' => $validated['so_luong']]);
+        return back();
+    }
+
     public function remove(Request $request){
         if(!session()->has('idNguoiDung')){
             return redirect()->route('client.dangNhap')->with('errorLogin', 'Vui lòng đăng nhập!');

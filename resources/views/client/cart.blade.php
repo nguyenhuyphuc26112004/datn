@@ -148,6 +148,76 @@
         .alert-error li:last-child {
             margin-bottom: 0;
         }
+
+        .buy-amount {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .buy-amount button,
+        .buy-amount input[type="number"] {
+            height: 35px;
+            box-sizing: border-box;
+            outline: none;
+            margin: 0;
+            padding: 0;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .buy-amount .minus-btn,
+        .buy-amount .plus-btn {
+            width: 35px;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .buy-amount .minus-btn {
+            border-top-left-radius: 6px;
+            border-bottom-left-radius: 6px;
+            border-right: none;
+        }
+
+        .buy-amount .plus-btn {
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+            border-left: none;
+        }
+
+        .buy-amount input[type="number"] {
+            width: 45px;
+            background: #fff;
+            text-align: center;
+            color: #333;
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+        }
+
+        .buy-amount button:hover {
+            background: #e9ecef;
+        }
+
+        .buy-amount button i {
+            color: #909090;
+        }
+
+        .buy-amount button:hover i {
+            color: #4f4f4f;
+        }
+
+        .buy-amount input::-webkit-outer-spin-button,
+        .buy-amount input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .buy-amount input[type="number"] {
+            -moz-appearance: textfield;
+        }
     </style>
 </head>
 
@@ -234,7 +304,21 @@
                                 </a>
                             </td>
                             <td style="text-align: center;">
-                                {{ $cTGH->so_luong }}
+                                <form action="{{ route('client.cart.update') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="id_san_pham" value="{{ $cTGH->id_san_pham }}">
+                                    <div class="buy-amount">
+                                        <button type="button" class="minus-btn" onclick="changeQty(this, -1)">
+                                            <i class="fa-solid fa-minus"></i>
+                                        </button>
+                                        
+                                        <input type="number" name="so_luong" value="{{ $cTGH->so_luong }}" min="1" onchange="this.form.submit()">
+
+                                        <button type="button" class="plus-btn" onclick="changeQty(this, 1)">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </form>
                             </td>
                             <td style="color: #333; font-weight: 600;" id="thanh-tien-{{ $cTGH->id_san_pham }}">
                                 {{ number_format($thanhTien, 0, ',', '.') }} VNĐ
@@ -271,8 +355,21 @@
         </div>
     @endif
 
-    {{-- Footer --}}
     @include('client.layouts.footer')
+    <script>
+        function changeQty(button, change) {
+            const form = button.closest('form');
+            const amountElement = form.querySelector('input[name="so_luong"]');
+            let amount = parseInt(amountElement.value);
+            if (!Number.isInteger(amount) || amount < 1) {
+                amount = 1;
+            }
+
+            amount = Math.max(1, amount + change);
+            amountElement.value = amount;
+            form.submit();
+        }
+    </script>
 </body>
 
 </html>

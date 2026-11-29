@@ -39,46 +39,39 @@
                 @method('PUT')
 
                 <input type="hidden" name="idCheck" value="{{ $donHang->id }}">
+                <input type="hidden" name="trang_thai_ban_dau" value="{{ $donHang->trang_thai }}">
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                     <div style="display: flex; flex-direction: column; gap: 6px;">
                         <label for="diaChi" style="font-size: 14px; font-weight: 600; color: #334155;">
-                            Địa chỉ nhận hàng <span style="color: #ef4444;">*</span>
+                            Địa chỉ nhận hàng
                         </label>
-                        <input type="text" id="diaChi" name="diaChi" value="{{ old('diaChi', $donHang->dia_chi) }}" required
-                               style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit;"
-                               placeholder="Nhập địa chỉ nhận hàng...">
-                        @error('diaChi')
-                            <span style="color: #ef4444; font-size: 12px; font-weight: 500;">{{ $message }}</span>
-                        @enderror
+                        <input type="text" id="diaChi" value="{{ $donHang->dia_chi }}" readonly
+                               style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; background: #f1f5f9; color: #64748b;">
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 6px;">
                         <label for="sdt" style="font-size: 14px; font-weight: 600; color: #334155;">
-                            Số điện thoại <span style="color: #ef4444;">*</span>
+                            Số điện thoại
                         </label>
-                        <input type="text" id="sdt" name="sdt" value="{{ old('sdt', $donHang->sdt) }}" required
-                               pattern="(0[0-9]{9}|84[0-9]{9,10})"
-                               maxlength="12"
-                               style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit;"
-                               placeholder="Nhập số điện thoại...">
-                        @error('sdt')
-                            <span style="color: #ef4444; font-size: 12px; font-weight: 500;">{{ $message }}</span>
-                        @enderror
+                        <input type="text" id="sdt" value="{{ $donHang->sdt }}" readonly
+                               style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; background: #f1f5f9; color: #64748b;">
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 6px;">
                         <label for="trangThai" style="font-size: 14px; font-weight: 600; color: #334155;">
                             Trạng thái vận chuyển <span style="color: #ef4444;">*</span>
                         </label>
-                        <select id="trangThai" name="trangThai" 
+                        <select id="trangThai" name="trang_thai" 
                                 style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; background: #ffffff; font-family: inherit;">
                             @php
                                 $trangThaiList = ['Đang chờ duyệt', 'Đã xác nhận', 'Đang vận chuyển', 'Đã nhận hàng', 'Giao hàng thất bại', 'Đã hủy'];
-                                $currentStatus = old('trangThai', $donHang->trang_thai);
+                                $currentStatus = old('trang_thai', $donHang->trang_thai);
                             @endphp
                             @foreach($trangThaiList as $status)
-                                <option value="{{ $status }}" {{ $currentStatus == $status ? 'selected' : '' }}>
+                                <option value="{{ $status }}"
+                                        {{ $currentStatus == $status ? 'selected' : '' }}
+                                        {{ $donHang->trang_thai === 'Đã nhận hàng' && $status !== 'Đã nhận hàng' ? 'disabled' : '' }}>
                                     {{ $status }}
                                 </option>
                             @endforeach
@@ -89,25 +82,30 @@
                         <label for="trangThaiThanhToan" style="font-size: 14px; font-weight: 600; color: #334155;">
                             Trạng thái thanh toán <span style="color: #ef4444;">*</span>
                         </label>
-                        <select id="trangThaiThanhToan" name="trangThaiThanhToan" 
-                                data-is-cod="{{ ($donHang->lichSuThanhToan->pt_thanh_toan ?? null) === 'COD' ? 'true' : 'false' }}"
-                                style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; background: #ffffff; font-family: inherit;">
-                            @php
-                                $currentPaymentStatus = old('trangThaiThanhToan', $donHang->lichSuThanhToan->trang_thai_thanh_toan);
-                                $isCod = ($donHang->lichSuThanhToan->pt_thanh_toan ?? null) === 'COD';
-                                if ($isCod && $currentStatus !== 'Đã nhận hàng' && $currentPaymentStatus === 'Đã thanh toán') {
-                                    $currentPaymentStatus = 'Chưa thanh toán';
-                                }
-                            @endphp
-                            <option value="Chưa thanh toán" {{ $currentPaymentStatus == 'Chưa thanh toán' ? 'selected' : '' }}>
-                                Chưa thanh toán
-                            </option>
-                            <option value="Đã thanh toán"
-                                    {{ $currentPaymentStatus == 'Đã thanh toán' ? 'selected' : '' }}
-                                    {{ $isCod && $currentStatus !== 'Đã nhận hàng' ? 'disabled' : '' }}>
-                                Đã thanh toán
-                            </option>
-                        </select>
+                        @php
+                            $isCod = ($donHang->lichSuThanhToan->pt_thanh_toan ?? null) === 'COD';
+                            $isPaymentPaid = ($donHang->lichSuThanhToan->trang_thai_thanh_toan ?? null) === 'Đã thanh toán';
+                        @endphp
+                        @if($isPaymentPaid)
+                            <input type="text" id="trangThaiThanhToan" value="Đã thanh toán" readonly
+                                   style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; background: #f1f5f9; color: #64748b;">
+                        @else
+                            <select id="trangThaiThanhToan" name="trang_thai_thanh_toan"
+                                    data-is-cod="{{ $isCod ? 'true' : 'false' }}"
+                                    style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; outline: none; background: #ffffff; font-family: inherit;">
+                                @php
+                                    $currentPaymentStatus = old('trang_thai_thanh_toan', $donHang->lichSuThanhToan->trang_thai_thanh_toan);
+                                @endphp
+                                <option value="Chưa thanh toán" {{ $currentPaymentStatus == 'Chưa thanh toán' ? 'selected' : '' }}>
+                                    Chưa thanh toán
+                                </option>
+                                <option value="Đã thanh toán"
+                                        {{ $currentPaymentStatus == 'Đã thanh toán' ? 'selected' : '' }}
+                                        {{ $isCod && $currentStatus !== 'Đã nhận hàng' ? 'disabled' : '' }}>
+                                    Đã thanh toán
+                                </option>
+                            </select>
+                        @endif
                     </div>
                 </div>
 
@@ -127,6 +125,21 @@
         document.addEventListener('DOMContentLoaded', function () {
             const selectTrangThai = document.getElementById('trangThai');
             const selectThanhToan = document.getElementById('trangThaiThanhToan');
+            const form = selectTrangThai ? selectTrangThai.form : null;
+
+            if (selectTrangThai && form) {
+                const originalStatus = form.querySelector('input[name="trang_thai_ban_dau"]').value;
+
+                form.addEventListener('submit', function (event) {
+                    if (
+                        originalStatus !== 'Đã nhận hàng'
+                        && selectTrangThai.value === 'Đã nhận hàng'
+                        && !window.confirm('Xác nhận đơn hàng đã được khách nhận? Trạng thái thanh toán sẽ được cập nhật là Đã thanh toán.')
+                    ) {
+                        event.preventDefault();
+                    }
+                });
+            }
 
             if (selectTrangThai && selectThanhToan) {
                 const isCod = selectThanhToan.dataset.isCod === 'true';

@@ -46,6 +46,7 @@ Route::as('client.')->group(function () {
 
     Route::get('/gio-hang', [CartController::class, 'index'])->name('gioHang');
     Route::post('/them-gio-hang', [CartController::class, 'addToCart'])->name('cart.add');
+    Route::post('/cap-nhat-gio-hang', [CartController::class, 'update'])->name('cart.update');
     Route::post('/xoa-gio-hang', [CartController::class, 'remove'])->name('cart.remove');
 
     Route::get('/dat-hang', [OrderController::class, 'datHang'])->name('trangDatHang');

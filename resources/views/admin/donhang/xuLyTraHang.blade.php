@@ -234,11 +234,11 @@
         <div class="info-card">
             <h4><i class="fa-solid fa-image"></i> Hình ảnh minh chứng từ khách hàng</h4>
             <div style="display: flex; align-items: center; gap: 16px;">
-                <a href="{{ asset($donHang->hinh_anh_tra) }}" target="_blank" title="Bấm để xem ảnh lớn">
-                    <img src="{{ asset($donHang->hinh_anh_tra) }}" alt="Ảnh minh chứng trả hàng" style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; transition: transform 0.2s;">
+                <a href="{{ asset('uploads/tra-hang/' . basename($donHang->hinh_anh_tra)) }}" target="_blank" title="Bấm để xem ảnh lớn">
+                    <img src="{{ asset('uploads/tra-hang/' . basename($donHang->hinh_anh_tra)) }}" alt="Ảnh minh chứng trả hàng" style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; transition: transform 0.2s;">
                 </a>
                 <div>
-                    <a href="{{ asset($donHang->hinh_anh_tra) }}" target="_blank" class="btn-back-link" style="font-size: 13px; color: #7c3aed;">
+                    <a href="{{ asset('uploads/tra-hang/' . basename($donHang->hinh_anh_tra)) }}" target="_blank" class="btn-back-link" style="font-size: 13px; color: #7c3aed;">
                         <i class="fa-solid fa-up-right-from-square"></i> Xem ảnh kích thước đầy đủ
                     </a>
                 </div>

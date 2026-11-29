@@ -25,6 +25,18 @@
         </div>
     </div>
 
+    @if(session('success'))
+        <div role="alert" style="margin-bottom: 16px; padding: 12px 16px; border: 1px solid #bbf7d0; border-radius: 8px; background: #f0fdf4; color: #166534;">
+            <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div role="alert" style="margin-bottom: 16px; padding: 12px 16px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #991b1b;">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ session('error') }}
+        </div>
+    @endif
+
     @php
         $groupedItems = collect($ctDonHang)->groupBy('id_san_pham');
         $tongTienGoc = collect($ctDonHang)->sum(fn($ct) => ($ct->gia ?? 0) * ($ct->so_luong ?? 0));

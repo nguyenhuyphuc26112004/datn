@@ -257,7 +257,6 @@
                         <p>Giá: {{ number_format($product->gia, 0, ',', '.') }} VNĐ</p>
                     </div>
 
-                    {{-- Form gửi dữ liệu sang CartController qua Route 'client.cart.add' --}}
                     <form action="{{ route('client.cart.add') }}" method="POST">
                         @csrf
                         <input type="hidden" name="idSanPham" value="{{ $product->id }}">
@@ -295,18 +294,23 @@
             </div>
         </div>
     </div>
-        
+
     <script>
-        var amountElement = document.getElementById('amount');
-        var amount = parseInt(amountElement.value);
-        function render(amount) {
-            amountElement.value = amount;
+        const amountElement = document.getElementById('amount');
+        let amount = parseInt(amountElement.value);
+
+        function render(value) {
+            amountElement.value = value;
         }
+
         function tang() {
+            amount = parseInt(amountElement.value);
             amount++;
             render(amount);
         }
+
         function giam() {
+            amount = parseInt(amountElement.value);
             if (amount > 1) {
                 amount--;
             }

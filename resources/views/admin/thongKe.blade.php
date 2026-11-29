@@ -108,7 +108,7 @@
     <!-- Orders Table -->
     <div class="card-container">
         <div class="card-header-tools" style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
-            <strong style="font-size: 15px; color: #0f172a;">Danh sách đơn thành công trong kỳ lọc</strong>
+            <strong style="font-size: 15px; color: #0f172a;">Danh sách đơn đã thanh toán trong kỳ lọc</strong>
         </div>
 
         <div class="table-responsive">
@@ -116,17 +116,18 @@
                 <thead>
                     <tr>
                         <th style="width: 80px;">Mã đơn</th>
-                        <th>Ngày đặt</th>
+                        <th>Ngày thanh toán</th>
                         <th>Khách hàng</th>
                         <th>Tổng tiền</th>
-                        <th style="text-align: center;">Trạng thái</th>
+                        <th style="text-align: center;">Trạng thái đơn hàng</th>
+                        <th style="text-align: center;">Trạng thái thanh toán</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($orders as $row)
                         <tr>
                             <td><span class="product-id-badge">#{{ $row->id }}</span></td>
-                            <td>{{ \Carbon\Carbon::parse($row->ngay_dat)->format('d/m/Y') }}</td>
+                            <td>{{ $row->lichSuThanhToan->thoi_gian_thanh_toan->format('d/m/Y') }}</td>
                             <td><strong style="color: #0f172a;">{{ $row->ten }}</strong></td>
                             <td>
                                 <strong style="color: #059669; font-size: 15px;">
@@ -134,14 +135,19 @@
                                 </strong>
                             </td>
                             <td style="text-align: center;">
+                                <span class="role-badge" style="background: {{ $row->trang_thai === 'Từ chối trả hàng' ? '#fef2f2' : '#ecfdf5' }}; color: {{ $row->trang_thai === 'Từ chối trả hàng' ? '#b91c1c' : '#047857' }}; border: 1px solid {{ $row->trang_thai === 'Từ chối trả hàng' ? '#fecaca' : '#a7f3d0' }};">
+                                    {{ $row->trang_thai }}
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
                                 <span class="role-badge" style="background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;">
-                                    <i class="fa-solid fa-check-double"></i> Đã thanh toán
+                                    <i class="fa-solid fa-check"></i> {{ $row->lichSuThanhToan->trang_thai_thanh_toan }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5">
+                            <td colspan="6">
                                 <div class="empty-state">
                                     <div class="empty-state-icon">
                                         <i class="fa-solid fa-receipt"></i>
@@ -201,16 +207,6 @@
         }
     });
 
-    const filterForm = document.getElementById('filterForm');
-    if (filterForm) {
-        filterForm.addEventListener('submit', function(e) {
-            const start = document.getElementById('startDateInput').value;
-            const end = document.getElementById('endDateInput').value;
-            if (start && end && start > end) {
-                e.preventDefault();
-                alert('Ngày bắt đầu không được lớn hơn ngày kết thúc!');
-            }
-        });
-    }
+    
 </script>
 @endpush
