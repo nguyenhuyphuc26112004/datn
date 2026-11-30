@@ -86,12 +86,15 @@ class OrderController extends Controller
             $buyNow = session('buy_now');
 
             foreach ($buyNow as $idSp => $item) {
+                $sanPham = SanPham::findOrFail($idSp);
+
+                $soLuong = $item['so_luong'] ?? 1;
                 $cTGioHang[] = [
                     'id_san_pham' => $idSp,
-                    'so_luong' => $item['so_luong'] ?? 1,
-                    'gia' => (float) $item['gia'],
-                    'ten' => $item['ten'] ?? 'Sản phẩm',
-                    'anh' => $item['anh'] ?? 'default.jpg',
+                    'so_luong' => $soLuong,
+                    'gia' => (float) $sanPham->gia,
+                    'ten' => $sanPham->ten,
+                    'anh' => $sanPham->anh,
                 ];
             }
         } 
