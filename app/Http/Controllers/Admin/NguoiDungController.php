@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Models\NguoiDung;
-use App\Models\DonHang;
 use App\Models\VaiTro;
 
 class NguoiDungController extends Controller
@@ -23,10 +22,7 @@ class NguoiDungController extends Controller
                 'nguoi_dung.*',
                 'vai_tro.ten as ten_vai_tro'
             )
-            ->addSelect([
-                'orders_count' => DonHang::selectRaw('COUNT(*)')
-                    ->whereColumn('don_hang.id_nguoi_dung', 'nguoi_dung.id')
-            ])
+            ->withCount(['donHangs as orders_count'])
             ->when(auth()->user()->isStaff(), function ($query) {
                 return $query->where('vai_tro.ten', 'USER');
             })

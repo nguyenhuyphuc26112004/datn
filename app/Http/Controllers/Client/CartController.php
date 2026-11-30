@@ -18,30 +18,19 @@ class CartController extends Controller
         }
 
         $request->validate([
-            'idSanPham' => 'required|integer',
-            'soLuong' => 'required|integer|min:1',
+            'so_luong' => 'required|integer|min:1',
         ], [
-            'idSanPham.required' => 'Vui lòng chọn sản phẩm.',
-            'idSanPham.integer' => 'Sản phẩm không hợp lệ.',
-            'soLuong.required' => 'Vui lòng nhập số lượng sản phẩm.',
-            'soLuong.integer' => 'Số lượng sản phẩm phải là số nguyên.',
-            'soLuong.min' => 'Số lượng sản phẩm tối thiểu là 1.',
+            'so_luong.required' => 'Vui lòng nhập số lượng sản phẩm.',
+            'so_luong.integer' => 'Số lượng sản phẩm phải là số nguyên.',
+            'so_luong.min' => 'Số lượng sản phẩm tối thiểu là 1.',
         ]);
 
         $idNguoiDung = session('idNguoiDung');
-        $idSanPham = $request->input('idSanPham');
-        $soLuong = $request->input('soLuong');
+        $idSanPham = $request->input('id_san_pham');
+        $soLuong = $request->input('so_luong');
         $action = $request->input('action', 'add');
         
-        $sanPham = SanPham::where('id', $idSanPham)
-            ->where('trang_thai', 1)
-            ->whereDate('ngay_het_han', '>=', Carbon::today())
-            ->first();
-
-        if (!$sanPham) {
-            return redirect()->route('client.home')
-                ->with('error', 'Sản phẩm không tồn tại, đã ngừng kinh doanh hoặc đã hết hạn!');
-        }
+        $sanPham = SanPham::findOrFail($idSanPham);
     
         if ($action === 'buy') {
             if ($soLuong > $sanPham->so_luong) {
@@ -129,9 +118,8 @@ class CartController extends Controller
     public function update(Request $request)
     {
         if (!session()->has('idNguoiDung')) {
-            return redirect()->route('client.dangNhap')->with('errorLogin', 'Vui lòng đăng nhập để cập nhật giỏ hàng!');
+            return redirect()->route('client.dangNhap')->with('errorLogin', 'Vui lòng đăng nhập!');
         }
-
         $request->validate([
             'so_luong' => 'required|integer|min:1',
         ], [
@@ -146,22 +134,26 @@ class CartController extends Controller
         $idSanPham = $request->input('id_san_pham');
         $sanPham = SanPham::findOrFail($idSanPham);
 
+        $cTGioHang = CtGioHang::where('id_gio_hang', $gioHang->id)
+            ->where('id_san_pham', $idSanPham)
+            ->firstOrFail();
+
         if (
-            $sanPham->trang_thai != 1 ||
-            !$sanPham->ngay_het_han ||
-            Carbon::parse($sanPham->ngay_het_han)->lt(Carbon::today())
+            $soLuong > $cTGioHang->so_luong &&
+            (
+                $sanPham->trang_thai != 1 ||
+                !$sanPham->ngay_het_han ||
+                Carbon::parse($sanPham->ngay_het_han)->lt(Carbon::today())
+            )
         ) {
             return back()->with('errorCart', "Sản phẩm '{$sanPham->ten}' đã ngừng kinh doanh hoặc hết hạn.");
         }
 
-        $cartItem = CtGioHang::where('id_gio_hang', $gioHang->id)
-            ->where('id_san_pham', $idSanPham)
-            ->firstOrFail();
-
-        if ($soLuong > $sanPham->so_luong) {
+        if ($soLuong > $cTGioHang->so_luong && $soLuong > $sanPham->so_luong) {
             return back()->with('errorCart', "Số lượng đặt vượt quá tồn kho! Sản phẩm '{$sanPham->ten}' chỉ còn lại {$sanPham->so_luong} sản phẩm.");
         }
-        $cartItem->update(['so_luong' => $soLuong]);
+        
+        $cTGioHang->update(['so_luong' => $soLuong]);
         return back();
     }
 
@@ -173,7 +165,8 @@ class CartController extends Controller
 
         $gioHang = GioHang::where('id_nguoi_dung', session('idNguoiDung'))->first();
         if (!$gioHang) {
-            return back()->with('errorCart', 'Giỏ hàng không tồn tại.');
+            return redirect()->route('client.gioHang')
+            ->with('errorCart', 'Giỏ hàng không tồn tại.');
         }
 
         $idSanPham = $request->input('id_san_pham');

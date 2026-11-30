@@ -311,7 +311,7 @@
                                         <button type="button" class="minus-btn" onclick="changeQty(this, -1)">
                                             <i class="fa-solid fa-minus"></i>
                                         </button>
-                                        
+
                                         <input type="number" name="so_luong" value="{{ $cTGH->so_luong }}" min="1" onchange="this.form.submit()">
 
                                         <button type="button" class="plus-btn" onclick="changeQty(this, 1)">
@@ -361,9 +361,6 @@
             const form = button.closest('form');
             const amountElement = form.querySelector('input[name="so_luong"]');
             let amount = parseInt(amountElement.value);
-            if (!Number.isInteger(amount) || amount < 1) {
-                amount = 1;
-            }
             amount = Math.max(1, amount + change);
             amountElement.value = amount;
             form.submit();

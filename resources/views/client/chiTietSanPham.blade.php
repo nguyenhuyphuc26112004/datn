@@ -255,14 +255,14 @@
 
                     <form action="{{ route('client.cart.add') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="idSanPham" value="{{ $product->id }}">
+                        <input type="hidden" name="id_san_pham" value="{{ $product->id }}">
                         <input type="hidden" name="giaSanPham" value="{{ $product->gia }}">
                         
                         <div class="soLuong">
                             <p style="font-size: 16px; color: #334155; margin: 0;">Số lượng: </p>
                             <div class="buy-amount">
                                 <button type="button" class="minus-btn" onclick="giam()"><i class="fa-solid fa-minus"></i></button>
-                                <input type="number" id="amount" name="soLuong" value="1" min="1">
+                                <input type="number" id="amount" name="so_luong" value="1" min="1">
                                 <button type="button" class="plus-btn" onclick="tang()"><i class="fa-solid fa-plus"></i></button>
                             </div>
                         </div>

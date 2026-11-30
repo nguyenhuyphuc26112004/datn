@@ -88,10 +88,9 @@ class OrderController extends Controller
             foreach ($buyNow as $idSp => $item) {
                 $sanPham = SanPham::findOrFail($idSp);
 
-                $soLuong = $item['so_luong'] ?? 1;
                 $cTGioHang[] = [
                     'id_san_pham' => $idSp,
-                    'so_luong' => $soLuong,
+                    'so_luong' => $item['so_luong'],
                     'gia' => (float) $sanPham->gia,
                     'ten' => $sanPham->ten,
                     'anh' => $sanPham->anh,
@@ -115,20 +114,17 @@ class OrderController extends Controller
                     $cartErrors[] = "Có sản phẩm trong giỏ hàng không còn tồn tại!";
                     continue;
                 }
-                if ($sanPham->so_luong == 0) {
-                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' hiện đã hết hàng!";
-                    continue;
-                }
                 if (Carbon::parse($sanPham->ngay_het_han)->lt(Carbon::today())) {
                     $cartErrors[] = "Sản phẩm '{$sanPham->ten}' đã hết hạn sử dụng!";
                     continue;
                 }
                 if ($sanPham->trang_thai == 0) {
-                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' hiện đã ngừng kinh doanh!";
+                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' hiện không khả dụng!";
                     continue;
                 }
-                if ($sanPham->so_luong < $ct->so_luong) {
-                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' không đủ số lượng trong kho (chỉ còn {$sanPham->so_luong} sản phẩm, bạn đang đặt {$ct->so_luong})!";
+                $tongKhaDung = $sanPham->loHangsKhaDung()->sum('so_luong_con_lai');
+                if ($tongKhaDung < $ct->so_luong) {
+                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' không đủ số lượng trong kho (chỉ còn {$tongKhaDung} sản phẩm, bạn đang đặt {$ct->so_luong})!";
                     continue;
                 }
 
@@ -230,12 +226,8 @@ class OrderController extends Controller
                     $cartErrors[] = "Sản phẩm không còn tồn tại!";
                     continue;
                 }
-                if($sanPham->so_luong == 0){
-                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' vừa hết hàng!";
-                    continue;
-                }
                 if ($sanPham->trang_thai == 0) {
-                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' hiện đã ngừng kinh doanh!";
+                    $cartErrors[] = "Sản phẩm '{$sanPham->ten}' hiện không khả dụng!";
                     continue;
                 }
                 if (Carbon::parse($sanPham->ngay_het_han)->lt(Carbon::today())) {
@@ -278,13 +270,13 @@ class OrderController extends Controller
 
                 if (!$khuyenMai) {
                     DB::rollBack();
-                    return redirect()->back()->withInput()->with('error', 'Mã khuyến mãi không còn tồn tại. Vui lòng kiểm tra lại đơn hàng.');
+                    return back()->withInput()->with('error', 'Mã khuyến mãi không còn tồn tại. Vui lòng kiểm tra lại đơn hàng.');
                 }
 
                 $loiKhuyenMai = $khuyenMai->kiemTraHopLe($idNguoiDung, $tongTienGoc);
                 if ($loiKhuyenMai) {
                     DB::rollBack();
-                    return redirect()->back()->withInput()->with('error', $loiKhuyenMai);
+                    return back()->withInput()->with('error', $loiKhuyenMai);
                 }
 
                 $tienGiam = $khuyenMai->tinhTienGiam($tongTienGoc);
@@ -376,7 +368,6 @@ class OrderController extends Controller
         }
 
         $idNguoiDung = session('idNguoiDung');
-
         $query = DonHang::where('id_nguoi_dung', $idNguoiDung)
             ->with(['ctDonHangs.sanPham', 'lichSuThanhToan'])
             ->orderBy('ngay_dat', 'desc');
@@ -418,7 +409,7 @@ class OrderController extends Controller
 
         if ($donHang->trang_thai != 'Đang chờ duyệt') {
             return redirect()->route('client.chiTietDonHang', ['id' => $id] + $request->query())
-                ->with('error', 'Không thể hủy đơn hàng này!');
+                ->with('error', 'Đơn hàng không còn ở trạng thái Đang chờ duyệt nên không thể hủy');
         }
 
         $cancelled = DB::transaction(function () use ($id, $idNguoiDung) {
@@ -470,7 +461,7 @@ class OrderController extends Controller
 
         if (!$cancelled) {
             return redirect()->route('client.chiTietDonHang', ['id' => $id] + $request->query())
-                ->with('error', 'Không thể hủy đơn hàng này!');
+                ->with('error', 'Đơn hàng không còn ở trạng thái Đang chờ duyệt nên không thể hủy');
         }
 
         return redirect()->route('client.donHangCuaToi')->with('success', 'Hủy đơn hàng thành công!');
@@ -482,7 +473,8 @@ class OrderController extends Controller
         }
 
         $idNguoiDung = session('idNguoiDung');
-        $donHang = DonHang::where('id_nguoi_dung', $idNguoiDung)->findOrFail($id);
+        $donHang = DonHang::where('id_nguoi_dung', $idNguoiDung)
+            ->findOrFail($id);
 
         if ($donHang->trang_thai !== 'Đã nhận hàng') {
             return redirect()->route('client.chiTietDonHang', $id)->with('error', 'Chỉ có thể yêu cầu trả hàng khi đơn hàng ở trạng thái "Đã nhận hàng"!');

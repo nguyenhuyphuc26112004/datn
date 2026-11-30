@@ -34,7 +34,7 @@ class WebhookController extends Controller
         }
 
         try {
-            $updated = DB::transaction(function () use ($lichSu, $content, $amount, $request) {
+            $updated = DB::transaction(function () use ($lichSu, $amount, $request) {
                 $order = DonHang::whereKey($lichSu->id_don_hang)
                     ->lockForUpdate()
                     ->first();
@@ -49,10 +49,7 @@ class WebhookController extends Controller
                 if (
                     !$payment
                     || $order->trang_thai === 'Đã hủy'
-                    || $payment->pt_thanh_toan !== 'ONLINE'
                     || $payment->trang_thai_thanh_toan !== 'Chờ xác nhận tiền'
-                    || empty($payment->ma_chuyen_khoan)
-                    || !str_contains($content, $payment->ma_chuyen_khoan)
                     || $amount < $payment->so_tien
                 ) {
                     return false;
