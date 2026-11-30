@@ -364,7 +364,6 @@
             if (!Number.isInteger(amount) || amount < 1) {
                 amount = 1;
             }
-
             amount = Math.max(1, amount + change);
             amountElement.value = amount;
             form.submit();

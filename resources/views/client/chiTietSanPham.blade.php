@@ -85,7 +85,6 @@
             justify-content: center;
         }
 
-        /* Ô nhập số lượng ở giữa: nền trắng, bỏ viền trái/phải để dính liền khối */
         .buy-amount input[type="number"] {
             width: 45px;
             background: #fff;
@@ -96,7 +95,6 @@
             border-radius: 0;
         }
 
-        /* Nút cộng: bo góc phải, bỏ viền trái */
         .buy-amount .plus-btn {
             width: 35px;
             background: #f8f9fa;
@@ -109,7 +107,6 @@
             justify-content: center;
         }
 
-        /* Hiệu ứng hover */
         .buy-amount button:hover {
             background: #e9ecef;
         }
@@ -122,7 +119,6 @@
             color: #4f4f4f;
         }
 
-        /* Ẩn mũi tên mặc định của input number */
         .buy-amount input::-webkit-outer-spin-button,
         .buy-amount input::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -313,6 +309,8 @@
             amount = parseInt(amountElement.value);
             if (amount > 1) {
                 amount--;
+            } else {
+                amount = 1;
             }
             render(amount);
         }
