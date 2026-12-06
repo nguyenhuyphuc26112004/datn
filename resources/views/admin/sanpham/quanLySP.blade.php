@@ -32,7 +32,7 @@
         </div>
     @endif
 
-    <!-- Quick Summary Counters -->
+    
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon-wrapper product-list-stat-icon--total">
@@ -152,7 +152,7 @@
             @endforeach
         </div>
 
-        <!-- Table Content -->
+        
         <div class="table-responsive">
             <table class="custom-table">
                 <thead>

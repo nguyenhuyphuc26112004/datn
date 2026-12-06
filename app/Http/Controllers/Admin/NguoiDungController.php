@@ -29,9 +29,8 @@ class NguoiDungController extends Controller
             ->when(auth()->user()->isAdmin(), function ($query) {
                 return $query->whereIn('vai_tro.ten', ['USER', 'STAFF']);
             })
-            ->when($isAdmin && in_array($accountType, ['staff', 'customer'], true), function ($query) use ($accountType) {
-                $roleName = $accountType === 'staff' ? 'STAFF' : 'USER';
-                return $query->where('vai_tro.ten', $roleName);
+            ->when($isAdmin && in_array($accountType, ['STAFF', 'USER'], true), function ($query) use ($accountType) {
+                return $query->where('vai_tro.ten', $accountType);
             })
             ->when($search, function ($query) use ($search) {
                 return $query->where(function ($q) use ($search) {
@@ -116,6 +115,8 @@ class NguoiDungController extends Controller
         $rolesQuery = VaiTro::query();
         if ($currentUser && $currentUser->isStaff()) {
             $rolesQuery->where('ten', 'USER');
+        } else {
+            $rolesQuery->whereIn('ten', ['USER', 'STAFF']);
         }
         $roles = $rolesQuery->get();
         return view('admin.nguoidung.capNhat_ND', compact('user', 'roles'));
@@ -126,7 +127,8 @@ class NguoiDungController extends Controller
         $user = NguoiDung::findOrFail($id);
         
         if ($currentUser && $currentUser->isStaff() && $user->id_vai_tro != 1) { 
-            return redirect()->route('admin.user.index', $request->query())->with('error', 'Nhân viên chỉ có quyền chỉnh sửa tài khoản khách hàng!');
+            return redirect()->route('admin.user.index', $request->query())
+                ->with('error', 'Nhân viên chỉ có quyền chỉnh sửa tài khoản khách hàng!');
         }
 
         $request->validate([
@@ -155,14 +157,10 @@ class NguoiDungController extends Controller
             if ((int) $currentUser->id === (int) $id) {
                 return back()->with('error', 'Không thể tự thay đổi trạng thái của chính mình!');
             }
-
-            if ($user->id_vai_tro != 2) {
-                $updateData['trang_thai'] = (int)$request->trang_thai;
-            }
+            $updateData['trang_thai'] = (int)$request->trang_thai;
         }
 
         $user->update($updateData);
-
         return redirect()->route('admin.user.index', $request->query())
             ->with('success', 'Cập nhật người dùng thành công!');
     }
@@ -170,25 +168,17 @@ class NguoiDungController extends Controller
     public function destroy(Request $request, $id)
     {
         $currentUser = auth()->user();
-
         if (!$currentUser->isAdmin()) {
             return redirect()->route('admin.user.index', $request->query())
                 ->with('error', 'Chỉ Quản trị viên (ADMIN) mới có quyền xóa tài khoản người dùng!');
         }
-
         if ($currentUser->id == $id) {
             return redirect()->route('admin.user.index', $request->query())
                 ->with('error', 'Bạn không thể tự xóa tài khoản của chính mình!');
         }
 
         $user = NguoiDung::findOrFail($id);
-        if ($user->id_vai_tro == 2) {
-            return redirect()->route('admin.user.index', $request->query())
-                ->with('error', 'Không thể xóa tài khoản Quản trị viên!');
-        }
-
         $totalOrders = $user->donHangs()->count();
-
         if ($totalOrders > 0) {
             return redirect()->route('admin.user.index', $request->query())
                 ->with('error', 'Không thể xóa người dùng đang có đơn hàng trong hệ thống!');
@@ -200,7 +190,6 @@ class NguoiDungController extends Controller
                 $gioHang->ctGioHangs()->delete();
                 $gioHang->delete();
             }
-
             $user->delete();
         });
 

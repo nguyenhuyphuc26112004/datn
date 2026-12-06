@@ -159,7 +159,6 @@
             background-color: #24af55;
         }
 
-        /* CSS MỚI CHO PHẦN MÔ TẢ SẢN PHẨM */
         .product-description {
             margin-top: 25px;
             padding-top: 15px;
@@ -212,7 +211,6 @@
     </style>
 </head>
 <body>
-    {{-- Nhúng header từ thư mục client/layouts --}}
     @include('client.layouts.header')
 
     <div class="container">
@@ -250,7 +248,7 @@
                         <p style="font-size: 26px; font-weight: bold; color: #0f172a; margin: 0;">{{ $product->ten }}</p>
                     </div>
                     <div class="price">
-                        <p>Giá: {{ number_format($product->gia, 0, ',', '.') }} VNĐ</p>
+                        <p>Giá: {{ number_format($product->gia, 0, ',', '.') }} VNĐ / {{ $product->don_vi }}</p>
                     </div>
 
                     <form action="{{ route('client.cart.add') }}" method="POST">

@@ -223,7 +223,7 @@
                     </table>
                 </div>
 
-                <!-- Phân trang cho danh sách lô hàng -->
+                
                 @if($loHangs->hasPages())
                     <div class="card-footer-pagination">
                         {{ $loHangs->links('pagination::bootstrap-4') }}

@@ -32,7 +32,7 @@
 
                 <div class="product-form-grid">
                     
-                    <!-- Tên sản phẩm -->
+                    
                     <div class="product-form-group">
                         <label for="ten_san_pham">Tên sản phẩm <span class="required">*</span></label>
                         <input type="text" id="ten_san_pham" name="ten_san_pham"
@@ -43,7 +43,7 @@
                         @enderror
                     </div>
 
-                    <!-- Phân loại danh mục -->
+                    
                     <div class="product-form-group">
                         <label for="loai">Phân loại danh mục <span class="required">*</span></label>
                         <select id="loai" name="loai">
@@ -58,7 +58,7 @@
                         @enderror
                     </div>
 
-                    <!-- Đơn vị tính -->
+                    
                     <div class="product-form-group">
                         <label for="don_vi">Đơn vị tính <span class="required">*</span></label>
                         <select id="don_vi" name="don_vi">
@@ -73,7 +73,7 @@
                         @enderror
                     </div>
 
-                    <!-- Đơn giá bán lẻ -->
+                    
                     <div class="product-form-group">
                         <label for="gia">Đơn giá bán lẻ (VNĐ) <span class="required">*</span></label>
                         <input type="number" id="gia" name="gia" 
@@ -84,7 +84,7 @@
                         @enderror
                     </div>
 
-                    <!-- Tổng số lượng tồn kho -->
+                    
                     <div class="product-form-group">
                         <label for="so_luong">Tổng số lượng tồn kho</label>
                         <input type="number" id="so_luong" name="so_luong" readonly
@@ -93,7 +93,7 @@
                         <small class="form-hint">Tự đồng bộ. Dùng tính năng <b>Nhập kho</b> để tăng.</small>
                     </div>
 
-                    <!-- Hạn sử dụng gần nhất -->
+                    
                     <div class="product-form-group">
                         <label for="ngay_het_han">Hạn sử dụng gần nhất (FEFO)</label>
                         <input type="date" id="ngay_het_han" name="ngay_het_han" readonly
@@ -102,7 +102,7 @@
                         <small class="form-hint">Tự động đồng bộ từ các lô hàng còn tồn.</small>
                     </div>
 
-                    <!-- Trạng thái kinh doanh -->
+                    
                     <div class="product-form-group full-width">
                         <label for="trang_thai">Trạng thái kinh doanh <span class="required">*</span></label>
                         <select id="trang_thai" name="trang_thai">

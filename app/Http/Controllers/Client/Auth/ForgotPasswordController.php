@@ -37,7 +37,6 @@ class ForgotPasswordController extends Controller
             'otp_attempts' => 0,
             'reset_email'  => $user->email
         ]);
-        // Gửi mail OTP
         try {
             Mail::to($user->email)->send(new SendOtpResetPassword($otp, $user->ho_ten));
             return redirect()->route('client.xacNhanOtp');
@@ -46,7 +45,6 @@ class ForgotPasswordController extends Controller
         }
     }
 
-    // Hiển thị màn hình nhập OTP & Mật khẩu mới
     public function showFormXacNhanOtp()
     {
         if (!session('reset_email')) {

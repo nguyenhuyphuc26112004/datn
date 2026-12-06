@@ -3,7 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <!-- Page Header -->
+    
     <div class="page-header">
         <div class="page-title-group">
             <h1><i class="fa-solid fa-gauge-high"></i> Dashboard Tổng quan</h1>
@@ -24,7 +24,7 @@
         </div>
     @endif
 
-    <!-- Stats Grid -->
+    
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon-wrapper" style="background: #eff6ff; color: #2563eb;">
@@ -67,7 +67,7 @@
         </div>
     </div>
 
-    <!-- Recent Orders Section -->
+    
     <div class="card-container">
         <div class="card-header-tools" style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
             <div style="display: flex; align-items: center; gap: 10px;">

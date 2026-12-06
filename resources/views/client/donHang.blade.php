@@ -51,7 +51,6 @@
             font-weight: 600;
         }
 
-        /* ===== FLASH ALERTS ===== */
         .flash-alert {
             display: flex; align-items: center; gap: 10px;
             padding: 14px 18px;
@@ -63,7 +62,6 @@
         .flash-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
         .flash-error   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-        /* ===== FILTER TABS ===== */
         .filter-tabs {
             display: flex;
             gap: 6px;
@@ -71,7 +69,7 @@
             flex-wrap: nowrap;
             overflow-x: auto;
             padding-bottom: 4px;
-            scrollbar-width: none; /* Firefox */
+            scrollbar-width: none; 
         }
         .filter-tabs::-webkit-scrollbar { display: none; } /* Chrome/Safari */
         .tab-item {
@@ -120,7 +118,6 @@
             border-color: #d1fae5;
         }
 
-        /* Card Header */
         .card-header {
             display: flex;
             align-items: center;
@@ -145,7 +142,6 @@
             gap: 5px;
         }
 
-        /* Status Badge */
         .status-badge {
             display: inline-flex;
             align-items: center;
@@ -211,7 +207,6 @@
             font-style: italic;
         }
 
-        /* Return request notice */
         .return-notice {
             margin-top: 12px;
             padding: 10px 14px;
@@ -227,7 +222,6 @@
             color: #991b1b;
         }
 
-        /* Card Footer */
         .card-footer {
             display: flex;
             align-items: center;
@@ -292,7 +286,6 @@
         }
         .btn-return:hover { background: #7c3aed; color: #fff; }
 
-        /* ===== EMPTY STATE ===== */
         .empty-state {
             text-align: center;
             padding: 80px 20px;
@@ -323,7 +316,6 @@
         }
         .btn-shop:hover { background: #15803d; }
 
-        /* ===== MODAL TRẢ HÀNG ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -408,7 +400,6 @@
             </span>
         </div>
 
-        {{-- FLASH --}}
         @if(session('success'))
             <div class="flash-alert flash-success">
                 <i class="fa-solid fa-circle-check"></i> {{ session('success') }}

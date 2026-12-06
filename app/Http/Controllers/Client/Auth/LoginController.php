@@ -22,12 +22,12 @@ class LoginController extends Controller
     {
         $request->validate([
             'tenDangNhap' => 'required|string',
-            'matKhau'     => 'required|string|min:8|max:32',
+            'matKhau' => 'required|string|min:8|max:32',
         ], [
             'tenDangNhap.required' => 'Tên đăng nhập không được để trống.',
-            'matKhau.required'     => 'Mật khẩu không được để trống.',
-            'matKhau.min'          => 'Mật khẩu phải có ít nhất 8 ký tự.',
-            'matKhau.max'          => 'Mật khẩu không được vượt quá 32 ký tự.',
+            'matKhau.required'=> 'Mật khẩu không được để trống.',
+            'matKhau.min' => 'Mật khẩu phải có ít nhất 8 ký tự.',
+            'matKhau.max' => 'Mật khẩu không được vượt quá 32 ký tự.',
         ]);
 
         $tenDangNhap = trim($request->input('tenDangNhap'));

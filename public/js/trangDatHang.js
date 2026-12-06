@@ -214,7 +214,7 @@ async function apDungVoucher() {
         if (data.success) {
             if (msg) {
                 msg.style.color = '#059669';
-                msg.textContent = '✅ ' + data.message;
+                msg.textContent =  data.message;
             }
 
             if (document.getElementById('tongGoc'))
@@ -241,8 +241,10 @@ async function apDungVoucher() {
         } else {
             if (msg) {
                 msg.style.color = '#dc2626';
-                msg.textContent = '❌ ' + data.message;
+                msg.textContent = data.message;
             }
+            if (btnApDung) 
+                btnApDung.disabled = false;
             xoaVoucher(false);
         }
     } catch (e) {

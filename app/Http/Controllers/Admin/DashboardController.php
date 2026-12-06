@@ -96,12 +96,17 @@ class DashboardController extends Controller
                 $startDate . ' 00:00:00',
                 $endDate . ' 23:59:59',
             ])
-            ->selectRaw('sp.ten, SUM(ct_don_hang.so_luong) as qty')
+            ->selectRaw('
+                sp.ten,
+                SUM(ct_don_hang.so_luong) as qty,
+                SUM(ct_don_hang.so_luong * ct_don_hang.gia) as revenue
+            ')
             ->groupBy('sp.ten', 'sp.id')
             ->orderByDesc('qty')->limit(5)->get();
 
         $spNames = $topProducts->pluck('ten')->toArray();
         $spQtys = $topProducts->pluck('qty')->toArray();
+        $spRevenues = $topProducts->pluck('revenue')->toArray();
 
         return view('admin.thongKe', compact(
             'startDate',
@@ -113,7 +118,8 @@ class DashboardController extends Controller
             'months',
             'revenues',
             'spNames',
-            'spQtys'
+            'spQtys',
+            'spRevenues'
         ));
     }
 }

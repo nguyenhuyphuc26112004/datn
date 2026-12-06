@@ -47,12 +47,10 @@
             border-bottom: 1px solid #e9ecef;
         }
 
-        /* Thông tin giao hàng */
         .info-row { display: flex; gap: 8px; margin-bottom: 10px; font-size: 14px; }
         .info-row .label { color: #888; min-width: 140px; flex-shrink: 0; }
         .info-row .value { color: #333; font-weight: 600; }
 
-        /* Badge */
         .badge {
             display: inline-block;
             padding: 4px 12px;
@@ -70,7 +68,6 @@
         .badge-tra-hang   { background: #ede9fe; color: #5b21b6; }
         .badge-da-tra     { background: #f3e8ff; color: #7c3aed; }
 
-        /* Sản phẩm */
         .order-item {
             display: flex;
             align-items: center;
@@ -86,7 +83,6 @@
         .order-item-info .don-gia { font-size: 12px; color: #aaa; margin-top: 2px; }
         .order-item-price { font-size: 15px; font-weight: bold; color: #d9534f; white-space: nowrap; }
 
-        /* Bảng tổng tiền */
         .summary-box {
             margin-top: 16px;
             padding-top: 12px;
@@ -139,7 +135,6 @@
             letter-spacing: 1px;
         }
 
-        /* Nút quay lại */
         .btn-back {
             display: inline-flex;
             align-items: center;
@@ -157,7 +152,6 @@
         }
         .btn-back:hover { background: #218838; }
 
-        /* Nút trả hàng */
         .btn-tra-hang {
             display: inline-flex;
             align-items: center;
@@ -176,7 +170,6 @@
         }
         .btn-tra-hang:hover { background: #6d28d9; }
 
-        /* Modal trả hàng */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -289,12 +282,10 @@
             $lichSuThanhToan = $donHang->lichSuThanhToan;
             $badgeTT = ($lichSuThanhToan->trang_thai_thanh_toan ?? null) === 'Đã thanh toán' ? 'badge-da-tt' : 'badge-chua-tt';
             
-            // Tính tổng tiền gốc trước khi giảm giá
             $groupedItems = $donHang->ctDonHangs->groupBy('id_san_pham');
             $tongTienGoc = $donHang->ctDonHangs->sum(fn($ct) => $ct->gia * $ct->so_luong);
         @endphp
 
-        {{-- THÔNG TIN ĐƠN HÀNG --}}
         <div class="card">
             <h4><i class="fa-solid fa-circle-info"></i> Thông tin đơn hàng</h4>
 
@@ -322,7 +313,6 @@
             </div>
         </div>
 
-        {{-- THÔNG TIN GIAO HÀNG --}}
         <div class="card">
             <h4><i class="fa-solid fa-truck"></i> Thông tin giao hàng</h4>
 
@@ -344,7 +334,6 @@
             </div>
         </div>
 
-        {{-- DANH SÁCH SẢN PHẨM --}}
         <div class="card">
             <h4><i class="fa-solid fa-basket-shopping"></i> Sản phẩm đã đặt</h4>
 
@@ -366,7 +355,6 @@
                 </div>
             @endforeach
 
-            {{-- BẢNG TÍNH TIỀN VÀ MÃ GIẢM GIÁ --}}
             <div class="summary-box">
                 <div class="summary-row">
                     <span>Tạm tính:</span>
@@ -401,7 +389,7 @@
             <div class="card">
                 <h4><i class="fa-solid fa-qrcode"></i> Thanh toán chuyển khoản</h4>
                 <div class="qr-box">
-                    <p>📲 Quét mã QR để hoàn tất thanh toán</p>
+                    <p> Quét mã QR để hoàn tất thanh toán</p>
                     <img src="{{ $qrUrl }}" alt="QR Code">
                     <br>
                     <span class="qr-code-text">{{ $lichSuThanhToan->ma_chuyen_khoan }}</span>
@@ -458,7 +446,6 @@
         @endif
     </div>
 
-    <!-- Modal trả hàng -->
     <div id="modalTraHang" class="modal-overlay">
         <div class="modal-box">
             <h3><i class="fa-solid fa-rotate-left" style="color:#7c3aed;"></i> Yêu cầu trả hàng</h3>

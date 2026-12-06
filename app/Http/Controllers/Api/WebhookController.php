@@ -20,8 +20,7 @@ class WebhookController extends Controller
             ->where('trang_thai_thanh_toan', 'Chờ xác nhận tiền')
             ->get()
             ->first(function ($item) use ($content, $amount) {
-                return !empty($item->ma_chuyen_khoan)
-                    && $item->donHang
+                return $item->donHang
                     && str_contains($content, $item->ma_chuyen_khoan)
                     && $amount >= $item->so_tien;
             });
@@ -58,7 +57,7 @@ class WebhookController extends Controller
                 $order->update(['trang_thai' => 'Đã xác nhận']);
 
                 $payment->update([
-                    'so_tien' => $amount > 0 ? $amount : $payment->so_tien,
+                    'so_tien' => $amount,
                     'trang_thai_thanh_toan' => 'Đã thanh toán',
                     'thoi_gian_thanh_toan' => now(),
                     'du_lieu_phan_hoi' => json_encode($request->all(), JSON_UNESCAPED_UNICODE),

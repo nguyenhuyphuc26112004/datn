@@ -3,7 +3,6 @@
 @section('title', 'Quản lý người dùng')
 
 @section('content')
-    <!-- Page Title & Main Action -->
     <div class="page-header">
         <div class="page-title-group">
             <h1><i class="fa-solid fa-users-gear"></i> Quản lý người dùng</h1>
@@ -17,7 +16,6 @@
         @endif
     </div>
 
-    <!-- Flash Notifications -->
     @if(session('success'))
         <div class="alert-box alert-box-success">
             <i class="fa-solid fa-circle-check" style="font-size: 18px;"></i>
@@ -32,7 +30,6 @@
         </div>
     @endif
 
-    <!-- Quick Summary Counters -->
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon-wrapper" style="background: #eff6ff; color: #2563eb;">
@@ -69,9 +66,7 @@
         </div>
     </div>
 
-    <!-- Card: Search & Table Data -->
     <div class="card-container">
-        <!-- Search & Filters Toolbar -->
         <div class="card-header-tools">
             <form action="{{ route('admin.user.index') }}" method="GET" class="search-wrapper">
                 @if($isAdmin && request('account_type'))
@@ -103,18 +98,18 @@
                    class="tab-filter-btn {{ request('account_type') == '' ? 'active' : '' }}">
                     Tất cả
                 </a>
-                <a href="{{ route('admin.user.index', ['search' => request('search'), 'account_type' => 'staff']) }}"
-                   class="tab-filter-btn {{ request('account_type') == 'staff' ? 'active' : '' }}">
+                <a href="{{ route('admin.user.index', ['search' => request('search'), 'account_type' => 'STAFF']) }}"
+                   class="tab-filter-btn {{ request('account_type') == 'STAFF' ? 'active' : '' }}">
                     Nhân viên
                 </a>
-                <a href="{{ route('admin.user.index', ['search' => request('search'), 'account_type' => 'customer']) }}"
-                   class="tab-filter-btn {{ request('account_type') == 'customer' ? 'active' : '' }}">
+                <a href="{{ route('admin.user.index', ['search' => request('search'), 'account_type' => 'USER']) }}"
+                   class="tab-filter-btn {{ request('account_type') == 'USER' ? 'active' : '' }}">
                     Khách hàng
                 </a>
             </div>
         @endif
 
-        <!-- Table Content -->
+        
         <div class="table-responsive">
             <table class="custom-table">
                 <thead>

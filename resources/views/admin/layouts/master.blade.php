@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Hệ thống Quản trị') - Admin Panel</title>
     
-    <!-- Google Fonts -->
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@
             min-height: 100vh;
         }
 
-        /* ==================== SIDEBAR ==================== */
+        
         .sidebar {
             width: 280px;
             background: #1e293b;
@@ -192,7 +192,7 @@
             transform: translateX(3px);
         }
 
-        /* ==================== MAIN CONTENT AREA ==================== */
+        
         .main-container {
             flex: 1;
             padding: 30px 40px;
@@ -200,7 +200,7 @@
             max-width: 1650px;
         }
 
-        /* Top User Profile Header */
+        
         .top-navbar {
             display: flex;
             align-items: center;
@@ -267,7 +267,7 @@
             gap: 6px;
         }
 
-        /* Role Badges */
+        
         .role-badge {
             padding: 5px 12px;
             border-radius: 20px;
@@ -297,7 +297,7 @@
             border: 1px solid #a7f3d0;
         }
 
-        /* Page Header Title */
+        
         .page-header {
             display: flex;
             align-items: center;
@@ -403,7 +403,7 @@
             margin-top: 2px;
         }
 
-        /* ==================== ALERTS ==================== */
+        
         .alert-box {
             padding: 14px 18px;
             border-radius: var(--radius-md);
@@ -429,7 +429,7 @@
             border: 1px solid #fecaca;
         }
 
-        /* ==================== CARD CONTAINER ==================== */
+        
         .card-container {
             background: #ffffff;
             border-radius: var(--radius-lg);
@@ -547,7 +547,7 @@
             color: #0f172a;
         }
 
-        /* Tabs Filter */
+        
         .filter-tabs-wrapper {
             display: flex;
             gap: 8px;
@@ -584,7 +584,7 @@
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
         }
 
-        /* ==================== DATA TABLE ==================== */
+        
         .table-responsive {
             width: 100%;
             overflow-x: auto;
@@ -624,7 +624,7 @@
             background-color: #f8fafc;
         }
 
-        /* Action Buttons */
+        
         .actions-group {
             display: flex;
             align-items: center;
@@ -724,7 +724,7 @@
             transform: translateY(-1px);
         }
 
-        /* Empty State */
+        
         .empty-state {
             padding: 60px 20px;
             text-align: center;
@@ -761,7 +761,7 @@
             margin-bottom: 18px;
         }
 
-        /* ==================== PAGINATION ==================== */
+        
         .card-footer-pagination {
             padding: 16px 24px;
             border-top: 1px solid var(--border-color);
@@ -816,7 +816,7 @@
             cursor: not-allowed;
         }
 
-        /* ==================== MODAL POPUP ==================== */
+        
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -961,7 +961,7 @@
 
 <body>
     <div class="layout-wrapper">
-        <!-- ==================== SIDEBAR CHUNG ==================== -->
+        
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <img src="{{ asset('images/logo.jpg') }}">
@@ -1059,7 +1059,7 @@
                 </div>
             </div>
 
-            <!-- Page Content Injected Here -->
+            
             @yield('content')
         </main>
     </div>

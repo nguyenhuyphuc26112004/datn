@@ -97,7 +97,7 @@
                 </div>
             </div>
 
-            <!-- Loại giảm giá -->
+            
             <div class="form-group" style="margin-bottom: 20px;">
                 <label>Loại giảm giá <span class="required">*</span></label>
                 <div class="radio-group">

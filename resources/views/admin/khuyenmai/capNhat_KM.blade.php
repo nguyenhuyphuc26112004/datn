@@ -49,7 +49,7 @@
         </div>
     @endif
 
-    <!-- Hiển thị mã (không cho sửa) -->
+    
     <div style="background: #fff; border-radius: 14px; border: 1px solid var(--border-color); padding: 20px 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 20px;">
         <span class="ma-badge-static">{{ $khuyenMai->ma_khuyen_mai }}</span>
         <div>
@@ -64,7 +64,7 @@
         @csrf
         @method('PUT')
 
-        <!-- Thông tin cơ bản -->
+        
         <div class="form-card">
             <div class="form-section-title"><i class="fa-solid fa-circle-info" style="color: #6366f1;"></i> Thông tin chương trình</div>
 

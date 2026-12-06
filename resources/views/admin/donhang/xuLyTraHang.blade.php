@@ -49,7 +49,7 @@
     .info-row .lbl { color: #64748b; min-width: 160px; flex-shrink: 0; }
     .info-row .val { color: #0f172a; font-weight: 600; }
 
-    /* Lý do trả hàng nổi bật */
+    
     .reason-box {
         background: #ede9fe;
         border: 1px solid #c4b5fd;
@@ -71,7 +71,7 @@
         line-height: 1.6;
     }
 
-    /* Bảng sản phẩm */
+    
     .product-table { width: 100%; border-collapse: collapse; }
     .product-table th {
         background: #f8fafc;
@@ -93,7 +93,7 @@
     .product-table tr:last-child td { border-bottom: none; }
     .product-table img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0; }
 
-    /* Action area */
+    
     .action-card {
         background: #fff;
         border-radius: 12px;
@@ -306,7 +306,6 @@
                 </tbody>
             </table>
         </div>
-
 
         <div class="action-card">
             <h4><i class="fa-solid fa-sliders"></i> Xử lý yêu cầu</h4>

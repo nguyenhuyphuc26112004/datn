@@ -10,7 +10,6 @@
     <title>Đồ uống trái cây</title>
 </head>
 <body class="product-category-page">
-    {{-- Header --}}
     @include('client.layouts.header')
 
     <div class="container">

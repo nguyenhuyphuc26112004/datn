@@ -153,7 +153,6 @@ class OrderController extends Controller
         $lngUser = $request->input('longitude');
         $diaChiUser = $request->input('address');
         $phiVanChuyen = $this->tinhPhiVanChuyen($tongTienTamTinh, $latUser, $lngUser, $diaChiUser);
-
         $maChuyenKhoan = 'DH' . time();
 
         return view('client.trangDatHang', compact(
@@ -223,7 +222,7 @@ class OrderController extends Controller
             foreach ($rawOrderItems as $raw) {
                 $sanPham = SanPham::where('id', $raw['id_san_pham'])->lockForUpdate()->first();
                 if (!$sanPham) {
-                    $cartErrors[] = "Sản phẩm không còn tồn tại!";
+                    $cartErrors[] = "Có sản phẩm không còn tồn tại!";
                     continue;
                 }
                 if ($sanPham->trang_thai == 0) {
@@ -263,20 +262,22 @@ class OrderController extends Controller
 
             $tienGiam = 0;
             $maKhuyenMai = trim($request->input('ma_khuyen_mai'));
-            if (!empty($maKhuyenMai)) {
+            if ($maKhuyenMai !== '') {
                 $khuyenMai = KhuyenMai::where('ma_khuyen_mai', $maKhuyenMai)
                     ->lockForUpdate()
                     ->first();
 
                 if (!$khuyenMai) {
                     DB::rollBack();
-                    return back()->withInput()->with('error', 'Mã khuyến mãi không còn tồn tại. Vui lòng kiểm tra lại đơn hàng.');
+                    return back()->withInput()
+                        ->with('error', 'Mã khuyến mãi không còn tồn tại. Vui lòng kiểm tra lại đơn hàng.');
                 }
 
                 $loiKhuyenMai = $khuyenMai->kiemTraHopLe($idNguoiDung, $tongTienGoc);
                 if ($loiKhuyenMai) {
                     DB::rollBack();
-                    return back()->withInput()->with('error', $loiKhuyenMai);
+                    return back()->withInput()
+                        ->with('error', $loiKhuyenMai);
                 }
 
                 $tienGiam = $khuyenMai->tinhTienGiam($tongTienGoc);
@@ -422,7 +423,7 @@ class OrderController extends Controller
             }
 
             $lichSu = LichSuThanhToan::where('id_don_hang', $donHang->id)
-                ->lockForUpdate()->first();
+                ->lockForUpdate()->firstOrFail();
 
             $chiTiet = CtDonHang::where('id_don_hang', $donHang->id)
                 ->lockForUpdate()->get();
@@ -452,9 +453,7 @@ class OrderController extends Controller
                 'trang_thai' => 'Đã hủy',
             ]);
             
-            if ($lichSu) {
-                $lichSu->update(['trang_thai_thanh_toan' => 'Đã hủy']);
-            }
+            $lichSu->update(['trang_thai_thanh_toan' => 'Đã hủy']);
 
             return true;
         });

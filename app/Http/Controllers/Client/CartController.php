@@ -139,12 +139,9 @@ class CartController extends Controller
             ->firstOrFail();
 
         if (
-            $soLuong > $cTGioHang->so_luong &&
-            (
-                $sanPham->trang_thai != 1 ||
-                !$sanPham->ngay_het_han ||
-                Carbon::parse($sanPham->ngay_het_han)->lt(Carbon::today())
-            )
+            $sanPham->trang_thai != 1 ||
+            !$sanPham->ngay_het_han ||
+            Carbon::parse($sanPham->ngay_het_han)->lt(Carbon::today())
         ) {
             return back()->with('errorCart', "Sản phẩm '{$sanPham->ten}' đã ngừng kinh doanh hoặc hết hạn.");
         }
@@ -152,7 +149,7 @@ class CartController extends Controller
         if ($soLuong > $cTGioHang->so_luong && $soLuong > $sanPham->so_luong) {
             return back()->with('errorCart', "Số lượng đặt vượt quá tồn kho! Sản phẩm '{$sanPham->ten}' chỉ còn lại {$sanPham->so_luong} sản phẩm.");
         }
-        
+    
         $cTGioHang->update(['so_luong' => $soLuong]);
         return back();
     }

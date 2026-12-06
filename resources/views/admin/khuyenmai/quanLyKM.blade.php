@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <!-- Stats -->
+    
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon-wrapper" style="background: #eff6ff; color: #2563eb;">
@@ -71,7 +71,7 @@
     </div>
 
     <div class="card-container">
-        <!-- Thanh tìm kiếm -->
+        
         <div class="card-header-tools">
             <form action="{{ route('admin.khuyenmai.index') }}" method="GET" class="search-wrapper">
                 <div class="search-input-box">
@@ -85,7 +85,7 @@
             </form>
         </div>
 
-        <!-- Bảng danh sách -->
+        
         <div class="table-responsive">
             <table class="custom-table">
                 <thead>

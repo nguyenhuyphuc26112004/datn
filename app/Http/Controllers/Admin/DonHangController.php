@@ -50,31 +50,31 @@ class DonHangController extends Controller
 
         if ($donQuaHans->isNotEmpty()) {
             foreach ($donQuaHans as $order) {
-                DB::transaction(function () use ($order) {
+                $updated = DB::transaction(function () use ($order) {
                     $order = DonHang::whereKey($order->id)
                         ->lockForUpdate()->firstOrFail();
                     $lichSu = LichSuThanhToan::where('id_don_hang', $order->id)
-                        ->lockForUpdate()->first();
+                        ->lockForUpdate()->firstOrFail();
                     if (
                         $order->trang_thai === 'Đã hủy'
-                        || !$lichSu
-                        || $lichSu->pt_thanh_toan !== 'ONLINE'
                         || $lichSu->trang_thai_thanh_toan !== 'Chờ xác nhận tiền'
-                        || !$lichSu->thoi_gian_het_han
-                        || $lichSu->thoi_gian_het_han >= Carbon::now()
                     ) {
-                        return;
+                        return false;
                     }
 
                     $this->refundStockAndPromotion($order);
                     $order->update(['trang_thai' => 'Đã hủy']);
                     $lichSu->update(['trang_thai_thanh_toan' => 'Quá hạn thanh toán']);
+                    return true;
                 });
+
+                if (!$updated) {
+                    continue;
+                }
             }
         }
 
         $query = DonHang::query();
-
         if ($request->filled('search')) {
             $searchTerm = $request->search;
             $query->where(function ($q) use ($searchTerm) {
@@ -128,6 +128,10 @@ class DonHangController extends Controller
             $trangThaiThanhToan
         ) {
             $donHang = DonHang::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($donHang->trang_thai === 'Đã hủy') {
+                return 'cancelled';
+            }
+
             if ($donHang->trang_thai === 'Đã nhận hàng' && $trangThaiMoi !== 'Đã nhận hàng') {
                 return 'received';
             }
@@ -198,6 +202,11 @@ class DonHangController extends Controller
         if ($result === 'received') {
             return back()
                 ->with('error', 'Không thể thay đổi trạng thái của đơn hàng đã nhận hàng.');
+        }
+
+        if ($result === 'cancelled') {
+            return back()
+                ->with('error', 'Không thể cập nhật đơn hàng đã hủy.');
         }
 
         return redirect()->route('admin.donhang.index', $request->query())

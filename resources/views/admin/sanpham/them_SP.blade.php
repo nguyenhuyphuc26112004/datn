@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-    <!-- Page Header -->
+    
     <div class="product-add-header">
         <div class="product-add-title-group">
             <h1><i class="fa-solid fa-plus-circle"></i> Thêm sản phẩm mới</h1>
@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <!-- Create Product Card -->
+    
     <div class="product-add-card">
         <div class="product-add-card-header">
             <span class="product-add-card-title">Thông tin sản phẩm mới</span>
@@ -59,7 +59,7 @@
                         @enderror
                     </div>
 
-                    <!-- HÀNG 2: Số lượng nhập kho ban đầu & Đơn vị tính -->
+                    
                     <div class="product-form-group">
                         <label for="so_luong">
                             Số lượng nhập kho ban đầu <span class="required">*</span>
@@ -87,7 +87,7 @@
                         @enderror
                     </div>
 
-                    <!-- HÀNG 3: Giá nhập & Giá bán lẻ niêm yết -->
+                    
                     <div class="product-form-group">
                         <label for="giaNhap">
                             Giá nhập lô đầu tiên (VNĐ) <span class="required">*</span>
@@ -135,7 +135,7 @@
                         </div>
                     </div>
 
-                    <!-- HÀNG 4: Mô tả chi tiết sản phẩm -->
+                    
                     <div class="product-form-group full-width">
                         <label for="mo_ta">
                             Mô tả chi tiết sản phẩm <span class="required">*</span>

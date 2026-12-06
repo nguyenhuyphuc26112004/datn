@@ -3,7 +3,7 @@
 @section('title', 'Thống kê doanh thu')
 
 @section('content')
-    <!-- Page Header -->
+    
     <div class="page-header">
         <div class="page-title-group">
             <h1><i class="fa-solid fa-chart-pie"></i> Báo cáo & Thống kê doanh thu</h1>
@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <!-- Flash Notifications -->
+    
     @if(session('success'))
         <div class="alert-box alert-box-success">
             <i class="fa-solid fa-circle-check" style="font-size: 18px;"></i>
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <!-- Filter Date Form -->
+    
     <div class="card-container" style="margin-bottom: 24px;">
         <div style="padding: 18px 24px; background: #ffffff;">
             <form id="filterForm" method="GET" action="{{ route('admin.thongKe') }}" style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap;">
@@ -47,7 +47,7 @@
         </div>
     </div>
 
-    <!-- Stats Grid -->
+    
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon-wrapper" style="background: #eff6ff; color: #2563eb;">
@@ -84,7 +84,7 @@
         </div>
     </div>
 
-    <!-- Charts Section -->
+    
     <div style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; margin-bottom: 28px;">
         <div class="card-container" style="margin-bottom: 0;">
             <div class="card-header-tools" style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
@@ -105,7 +105,9 @@
         </div>
     </div>
 
-    <!-- Orders Table -->
+    
+
+    
     <div class="card-container">
         <div class="card-header-tools" style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
             <strong style="font-size: 15px; color: #0f172a;">Danh sách đơn đã thanh toán trong kỳ lọc</strong>
@@ -193,12 +195,12 @@
     });
 
     new Chart(document.getElementById('pieChart'), {
-        type: 'doughnut',
+        type: 'pie',
         data: {
             labels: {!! json_encode($spNames) !!},
-            datasets: [{ 
-                data: {!! json_encode($spQtys) !!}, 
-                backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'] 
+            datasets: [{
+                data: {!! json_encode($spQtys) !!},
+                backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
             }]
         },
         options: {
@@ -208,5 +210,6 @@
     });
 
     
+
 </script>
 @endpush
