@@ -17,12 +17,12 @@ class LoHang extends Model
         'so_luong_nhap',
         'so_luong_con_lai',
         'gia_nhap',
-        'ngay_nhap',     // Thêm trường ngày nhập hàng
+        'ngay_nhap',     
         'ngay_het_han',
     ];
 
     protected $casts = [
-        'ngay_nhap'    => 'date', // Tự động ép kiểu sang Carbon object
+        'ngay_nhap'    => 'date', 
         'ngay_het_han' => 'date',
         'gia_nhap'     => 'decimal:2',
     ];

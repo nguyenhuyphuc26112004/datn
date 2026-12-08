@@ -25,9 +25,6 @@ class NguoiDung extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * BẮT BUỘC: Khai báo cột mật khẩu thực tế trong DB cho Laravel Auth
-     */
     public function getAuthPassword()
     {
         return $this->mat_khau;
@@ -55,9 +52,7 @@ class NguoiDung extends Authenticatable
         return $this->id_vai_tro == 2;
     }
 
-    /**
-     * Kiểm tra người dùng có phải NHÂN VIÊN (id = 3)
-     */
+   
     public function isStaff()
     {
         return $this->id_vai_tro == 3;
@@ -67,9 +62,7 @@ class NguoiDung extends Authenticatable
         return in_array($this->id_vai_tro, [2, 3]);
     }
 
-    /**
-     * Kiểm tra tài khoản có đang bị khóa không (trang_thai = 0)
-     */
+    
     public function isLocked()
     {
         return isset($this->trang_thai) && (int)$this->trang_thai === 0;

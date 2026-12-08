@@ -273,13 +273,6 @@ class OrderController extends Controller
                         ->with('error', 'Mã khuyến mãi không còn tồn tại. Vui lòng kiểm tra lại đơn hàng.');
                 }
 
-                $loiKhuyenMai = $khuyenMai->kiemTraHopLe($idNguoiDung, $tongTienGoc);
-                if ($loiKhuyenMai) {
-                    DB::rollBack();
-                    return back()->withInput()
-                        ->with('error', $loiKhuyenMai);
-                }
-
                 $tienGiam = $khuyenMai->tinhTienGiam($tongTienGoc);
                 $khuyenMai->increment('da_dung');
             }
@@ -367,7 +360,6 @@ class OrderController extends Controller
         if (!session()->has('idNguoiDung')) {
             return redirect()->route('client.dangNhap')->with('errorLogin', 'Vui lòng đăng nhập!');
         }
-
         $idNguoiDung = session('idNguoiDung');
         $query = DonHang::where('id_nguoi_dung', $idNguoiDung)
             ->with(['ctDonHangs.sanPham', 'lichSuThanhToan'])
@@ -479,7 +471,7 @@ class OrderController extends Controller
             return redirect()->route('client.chiTietDonHang', $id)->with('error', 'Chỉ có thể yêu cầu trả hàng khi đơn hàng ở trạng thái "Đã nhận hàng"!');
         }
 
-        if ($donHang->het_han_tra_hang && now() > $donHang->het_han_tra_hang) {
+        if ($donHang->het_han_tra_hang && now()->gt(Carbon::parse($donHang->het_han_tra_hang))) {
             return redirect()->route('client.chiTietDonHang', $id)->with('error', 'Đã quá thời hạn 1 ngày cho phép đổi trả sản phẩm!');
         }
 

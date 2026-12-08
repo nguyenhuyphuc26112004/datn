@@ -49,8 +49,7 @@ class DashboardController extends Controller
         
         $trangThaiHopLe = ['Đã nhận hàng', 'Từ chối trả hàng'];
         $revenueQuery = DonHang::join('lich_su_thanh_toan as lstt', 'don_hang.id', '=', 'lstt.id_don_hang')
-            ->whereIn('don_hang.trang_thai', $trangThaiHopLe)
-            ->where('lstt.trang_thai_thanh_toan', 'Đã thanh toán');
+            ->whereIn('don_hang.trang_thai', $trangThaiHopLe);
 
         $totalAllTime = (clone $revenueQuery)->sum('don_hang.tong_tien');
 
@@ -72,7 +71,6 @@ class DashboardController extends Controller
         $currentYear = Carbon::now()->year;
         $monthlyRevenues = DonHang::join('lich_su_thanh_toan as lstt', 'don_hang.id', '=', 'lstt.id_don_hang')
             ->whereIn('don_hang.trang_thai', $trangThaiHopLe)
-            ->where('lstt.trang_thai_thanh_toan', 'Đã thanh toán')
             ->whereYear('lstt.thoi_gian_thanh_toan', $currentYear)
             ->selectRaw('MONTH(lstt.thoi_gian_thanh_toan) as month, SUM(don_hang.tong_tien) as total')
             ->groupBy(DB::raw('MONTH(lstt.thoi_gian_thanh_toan)'))
@@ -91,7 +89,6 @@ class DashboardController extends Controller
             ->join('don_hang as dh', 'ct_don_hang.id_don_hang', '=', 'dh.id')
             ->join('lich_su_thanh_toan as lstt', 'dh.id', '=', 'lstt.id_don_hang')
             ->whereIn('dh.trang_thai', $trangThaiHopLe)
-            ->where('lstt.trang_thai_thanh_toan', 'Đã thanh toán')
             ->whereBetween('lstt.thoi_gian_thanh_toan', [
                 $startDate . ' 00:00:00',
                 $endDate . ' 23:59:59',

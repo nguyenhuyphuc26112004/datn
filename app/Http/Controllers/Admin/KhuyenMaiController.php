@@ -13,7 +13,10 @@ class KhuyenMaiController extends Controller
 {
     public function index(Request $request)
     {
+        $statisticsQuery = KhuyenMai::query();
         $query = KhuyenMai::query();
+        $now = Carbon::now();
+
         if ($request->filled('search')) {
             $s = $request->search;
             $query->where(function ($q) use ($s) {
@@ -22,8 +25,44 @@ class KhuyenMaiController extends Controller
             });
         }
 
+        $status = $request->input('status');
+        if ($status === 'dang_chay') {
+            $query->where('trang_thai', 1)
+                ->where('ngay_bat_dau', '<=', $now)
+                ->where('ngay_ket_thuc', '>=', $now)
+                ->whereColumn('so_luong', '>', 'da_dung');
+        } elseif ($status === 'chua_den_han') {
+            $query->where('trang_thai', 1)
+                ->where('ngay_ket_thuc', '>=', $now)
+                ->where('ngay_bat_dau', '>', $now);
+        } elseif ($status === 'het_luot') {
+            $query->where('trang_thai', 1)
+                ->where('ngay_bat_dau', '<=', $now)
+                ->where('ngay_ket_thuc', '>=', $now)
+                ->whereColumn('da_dung', '>=', 'so_luong');
+        } elseif ($status === 'het_han') {
+            $query->where('trang_thai', 1)
+                ->where('ngay_ket_thuc', '<', $now);
+        } elseif ($status === 'vo_hieu') {
+            $query->where('trang_thai', 0);
+        }
+
+        $tongMa = (clone $statisticsQuery)->count();
+        $soMaDangHoatDong = (clone $statisticsQuery)
+            ->where('trang_thai', 1)
+            ->where('ngay_bat_dau', '<=', $now)
+            ->where('ngay_ket_thuc', '>=', $now)
+            ->whereColumn('so_luong', '>', 'da_dung')
+            ->count();
+        $tongLuotDaDung = (clone $statisticsQuery)->sum('da_dung');
+
         $khuyenMais = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
-        return view('admin.khuyenmai.quanLyKM', compact('khuyenMais'));
+        return view('admin.khuyenmai.quanLyKM', compact(
+            'khuyenMais',
+            'tongMa',
+            'soMaDangHoatDong',
+            'tongLuotDaDung'
+        ));
     }
 
     public function create()
@@ -123,16 +162,14 @@ class KhuyenMaiController extends Controller
             ->with('success', 'Cập nhật mã khuyến mãi thành công!');
     }
 
-    public function destroy(Request $request, $id)    
+    public function destroy(Request $request, $id)
     {
-        $maKhuyenMai = null;
-        $deleted = DB::transaction(function () use ($id, &$maKhuyenMai) {
+        $deleted = DB::transaction(function () use ($id) {
             $khuyenMai = KhuyenMai::whereKey($id)->lockForUpdate()->firstOrFail();
-            $maKhuyenMai = $khuyenMai->ma_khuyen_mai;
 
             if (
                 $khuyenMai->da_dung > 0 ||
-                DonHang::where('ma_khuyen_mai', $maKhuyenMai)->exists()
+                DonHang::where('ma_khuyen_mai', $khuyenMai->ma_khuyen_mai)->exists()
             ) {
                 return false;
             }
@@ -143,10 +180,10 @@ class KhuyenMaiController extends Controller
 
         if (!$deleted) {
             return redirect()->route('admin.khuyenmai.index', $request->query())
-            ->with('error', "Không thể xóa mã {$maKhuyenMai} vì đã được sử dụng trong đơn hàng.");
+                ->with('error', 'Không thể xóa mã khuyến mãi vì đã được sử dụng trong đơn hàng.');
         }
 
         return redirect()->route('admin.khuyenmai.index', $request->query())
-            ->with('success', "Đã xóa mã {$maKhuyenMai} thành công!");
+            ->with('success', 'Đã xóa mã khuyến mãi thành công!');
     }
 }

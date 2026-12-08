@@ -49,10 +49,8 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Còn hàng (Trang này)</span>
-                <span class="stat-value">
-                    {{ $products->filter(function($p) { return ($p->trang_thai ?? 1) == 1 && $p->so_luong > 0; })->count() }}
-                </span>
+                <span class="stat-label">Còn hàng &amp; còn hạn</span>
+                <span class="stat-value">{{ $soSanPhamConHang }}</span>
             </div>
         </div>
 
@@ -61,10 +59,8 @@
                 <i class="fa-solid fa-circle-xmark"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Hết hàng (Trang này)</span>
-                <span class="stat-value">
-                    {{ $products->filter(function($p) { return ($p->trang_thai ?? 0) == 0 || $p->so_luong <= 0; })->count() }}
-                </span>
+                <span class="stat-label">Hết hàng</span>
+                <span class="stat-value">{{ $soSanPhamHetHang }}</span>
             </div>
         </div>
 
@@ -73,17 +69,8 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Sắp hết hạn (Trang này)</span>
-                <span class="stat-value">
-                    {{ 
-                        $products->filter(function($item) {
-                            if (!$item->ngay_het_han) return false;
-                            $hsd = \Carbon\Carbon::parse($item->ngay_het_han);
-                            $today = \Carbon\Carbon::today();
-                            return !$hsd->lt($today) && $hsd->diffInDays($today, false) >= -2 && $hsd->gte($today);
-                        })->count() 
-                    }}
-                </span>
+                <span class="stat-label">Sắp hết hạn</span>
+                <span class="stat-value">{{ $soSanPhamSapHetHan }}</span>
             </div>
         </div>
     </div>

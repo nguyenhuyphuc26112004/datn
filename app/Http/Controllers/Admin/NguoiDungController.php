@@ -13,36 +13,41 @@ class NguoiDungController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search');
         $isAdmin = auth()->user()->isAdmin();
         $accountType = $request->input('account_type');
 
-        $users = NguoiDung::join('vai_tro', 'nguoi_dung.id_vai_tro', '=', 'vai_tro.id')
+        $query = NguoiDung::join('vai_tro', 'nguoi_dung.id_vai_tro', '=', 'vai_tro.id')
             ->select(
                 'nguoi_dung.*',
                 'vai_tro.ten as ten_vai_tro'
             )
-            ->withCount(['donHangs as orders_count'])
-            ->when(auth()->user()->isStaff(), function ($query) {
-                return $query->where('vai_tro.ten', 'USER');
-            })
-            ->when(auth()->user()->isAdmin(), function ($query) {
-                return $query->whereIn('vai_tro.ten', ['USER', 'STAFF']);
-            })
-            ->when($isAdmin && in_array($accountType, ['STAFF', 'USER'], true), function ($query) use ($accountType) {
-                return $query->where('vai_tro.ten', $accountType);
-            })
-            ->when($search, function ($query) use ($search) {
-                return $query->where(function ($q) use ($search) {
-                    $q->where('nguoi_dung.id', 'LIKE', "%{$search}%")
-                      ->orWhere('nguoi_dung.ho_ten', 'LIKE', "%{$search}%")
-                      ->orWhere('nguoi_dung.ten_dang_nhap', 'LIKE', "%{$search}%")
-                      ->orWhere('nguoi_dung.email', 'LIKE', "%{$search}%");
-                });
-            })
-            ->orderByDesc('nguoi_dung.id')->paginate(15)->withQueryString();
+            ->withCount(['donHangs as orders_count']);
 
-        return view('admin.nguoidung.quanLyND', compact('users', 'isAdmin'));
+        if (auth()->user()->isStaff()) {
+            $query->where('vai_tro.ten', 'USER');
+        } elseif ($isAdmin) {
+            $query->whereIn('vai_tro.ten', ['USER', 'STAFF']);
+
+            if (in_array($accountType, ['STAFF', 'USER'], true)) {
+                $query->where('vai_tro.ten', $accountType);
+            }
+        }
+
+        if ($request->filled('search')) {
+            $search = trim( $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('nguoi_dung.id', 'LIKE', "%{$search}%")
+                ->orWhere('nguoi_dung.ho_ten', 'LIKE', "%{$search}%")
+                ->orWhere('nguoi_dung.ten_dang_nhap', 'LIKE', "%{$search}%")
+                ->orWhere('nguoi_dung.email', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $soNhanVien = (clone $query)->where('nguoi_dung.id_vai_tro', 3)->count();
+        $soKhachHang = (clone $query)->where('nguoi_dung.id_vai_tro', 1)->count();
+        $users = $query->orderByDesc('nguoi_dung.id')->paginate(15)->withQueryString();
+
+        return view('admin.nguoidung.quanLyND', compact('users', 'isAdmin', 'soNhanVien', 'soKhachHang'));
     }
 
     public function create(Request $request)
@@ -99,6 +104,12 @@ class NguoiDungController extends Controller
     public function show($id)
     {
         $user = NguoiDung::findOrFail($id);
+        $currentUser = auth()->user();
+
+        if ($currentUser && $currentUser->isStaff() && $user->id_vai_tro != 1) {
+            return redirect()->route('admin.user.index', request()->query())
+                ->with('error', 'Nhân viên chỉ có quyền xem tài khoản khách hàng!');
+        }
 
         return view('admin.nguoidung.xemCT_ND', compact('user'));
     }
@@ -119,7 +130,6 @@ class NguoiDungController extends Controller
             $rolesQuery->whereIn('ten', ['USER', 'STAFF']);
         }
         $roles = $rolesQuery->get();
-        return view('admin.nguoidung.capNhat_ND', compact('user', 'roles'));
     }
     public function update(Request $request, $id)
     {
@@ -154,10 +164,10 @@ class NguoiDungController extends Controller
         ];
 
         if ($request->has('trang_thai') && $currentUser && $currentUser->isAdmin()) {
-            if ((int) $currentUser->id === (int) $id) {
+            if ($currentUser->id == $id) {
                 return back()->with('error', 'Không thể tự thay đổi trạng thái của chính mình!');
             }
-            $updateData['trang_thai'] = (int)$request->trang_thai;
+            $updateData['trang_thai'] = $request->trang_thai;
         }
 
         $user->update($updateData);
@@ -196,5 +206,4 @@ class NguoiDungController extends Controller
         return redirect()->route('admin.user.index', $request->query())
             ->with('success', 'Xóa người dùng thành công!');
     }
-
 }

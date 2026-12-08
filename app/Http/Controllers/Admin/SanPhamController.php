@@ -41,8 +41,19 @@ class SanPhamController extends Controller
             }
         }
 
+        $soSanPhamConHang = (clone $query)
+            ->where('trang_thai', 1)
+            ->whereDate('ngay_het_han', '>=', $today)
+            ->count();
+        $soSanPhamHetHang = (clone $query)->where('trang_thai', 0)->count();
+        $soSanPhamSapHetHan = (clone $query)
+            ->whereNotNull('ngay_het_han')
+            ->whereDate('ngay_het_han', '>=', $today)
+            ->whereDate('ngay_het_han', '<=', $today->copy()->addDays(2))
+            ->count();
+
         $products = $query->orderBy('id', 'asc')->paginate(10)->withQueryString();
-        return view('admin.sanpham.quanLySP', compact('products', 'categories'));
+        return view('admin.sanpham.quanLySP', compact('products', 'categories', 'soSanPhamConHang', 'soSanPhamHetHang', 'soSanPhamSapHetHan'));
     }
 
     public function create()

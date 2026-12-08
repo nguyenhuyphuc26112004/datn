@@ -142,10 +142,8 @@
                 <i class="fa-solid fa-hourglass-half"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Chờ duyệt (Trang này)</span>
-                <span class="stat-value">
-                    {{ $donHangs->where('trang_thai', 'Đang chờ duyệt')->count() }}
-                </span>
+                <span class="stat-label">Chờ duyệt</span>
+                <span class="stat-value">{{ $soDonChoDuyet }}</span>
             </div>
         </div>
 
@@ -154,10 +152,8 @@
                 <i class="fa-solid fa-truck-fast"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Đang giao (Trang này)</span>
-                <span class="stat-value">
-                    {{ $donHangs->where('trang_thai', 'Đang vận chuyển')->count() }}
-                </span>
+                <span class="stat-label">Đang giao</span>
+                <span class="stat-value">{{ $soDonDangGiao }}</span>
             </div>
         </div>
 
@@ -166,10 +162,8 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Hoàn tất (Trang này)</span>
-                <span class="stat-value">
-                    {{ $donHangs->where('trang_thai', 'Đã nhận hàng')->count() }}
-                </span>
+                <span class="stat-label">Hoàn tất</span>
+                <span class="stat-value">{{ $soDonHoanTat }}</span>
             </div>
         </div>
     </div>

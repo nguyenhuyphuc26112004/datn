@@ -36,7 +36,7 @@
                 <i class="fa-solid fa-users"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Tổng hiển thị</span>
+                <span class="stat-label">Tổng người dùng</span>
                 <span class="stat-value">{{ $users->total() ?? count($users) }}</span>
             </div>
         </div>
@@ -46,10 +46,8 @@
                 <i class="fa-solid fa-user-tie"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Nhân viên (Trang này)</span>
-                <span class="stat-value">
-                    {{ $users->where('id_vai_tro', 3)->count() }}
-                </span>
+                <span class="stat-label">Nhân viên</span>
+                <span class="stat-value">{{ $soNhanVien }}</span>
             </div>
         </div>
 
@@ -58,10 +56,8 @@
                 <i class="fa-solid fa-user-group"></i>
             </div>
             <div class="stat-content">
-                <span class="stat-label">Khách hàng (Trang này)</span>
-                <span class="stat-value">
-                    {{ $users->whereNotIn('id_vai_tro', [2, 3])->count() }}
-                </span>
+                <span class="stat-label">Khách hàng</span>
+                <span class="stat-value">{{ $soKhachHang }}</span>
             </div>
         </div>
     </div>

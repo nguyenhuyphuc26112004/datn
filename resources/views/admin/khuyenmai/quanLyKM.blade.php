@@ -34,7 +34,7 @@
             </div>
             <div class="stat-content">
                 <span class="stat-label">Tổng mã</span>
-                <span class="stat-value">{{ $khuyenMais->total() }}</span>
+                <span class="stat-value">{{ $tongMa }}</span>
             </div>
         </div>
         <div class="stat-card">
@@ -44,18 +44,7 @@
             <div class="stat-content">
                 <span class="stat-label">Đang hoạt động</span>
                 <span class="stat-value">
-                    {{ $khuyenMais->filter(fn($k) => $k->conHieuLuc())->count() }}
-                </span>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon-wrapper" style="background: #fef2f2; color: #dc2626;">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-            </div>
-            <div class="stat-content">
-                <span class="stat-label">Hết hạn / Vô hiệu</span>
-                <span class="stat-value">
-                    {{ $khuyenMais->filter(fn($k) => !$k->conHieuLuc())->count() }}
+                    {{ $soMaDangHoatDong }}
                 </span>
             </div>
         </div>
@@ -65,7 +54,7 @@
             </div>
             <div class="stat-content">
                 <span class="stat-label">Lượt đã dùng</span>
-                <span class="stat-value">{{ $khuyenMais->sum('da_dung') }}</span>
+                <span class="stat-value">{{ $tongLuotDaDung }}</span>
             </div>
         </div>
     </div>
@@ -74,15 +63,45 @@
         
         <div class="card-header-tools">
             <form action="{{ route('admin.khuyenmai.index') }}" method="GET" class="search-wrapper">
+                @if(request('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
                 <div class="search-input-box">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" name="search" placeholder="Tìm mã hoặc tên chương trình..." value="{{ request('search') }}">
                 </div>
                 <button type="submit" class="btn-search-action">Tìm kiếm</button>
-                @if(request('search'))
+                @if(request('search') || request('status'))
                     <a href="{{ route('admin.khuyenmai.index') }}" class="btn-reset-action">Đặt lại</a>
                 @endif
             </form>
+        </div>
+
+        <div class="filter-tabs-wrapper">
+            <a href="{{ route('admin.khuyenmai.index', ['search' => request('search')]) }}"
+               class="tab-filter-btn {{ request('status') ? '' : 'active' }}">
+                Tất cả
+            </a>
+            <a href="{{ route('admin.khuyenmai.index', ['status' => 'dang_chay', 'search' => request('search')]) }}"
+               class="tab-filter-btn {{ request('status') === 'dang_chay' ? 'active' : '' }}">
+                Đang chạy
+            </a>
+            <a href="{{ route('admin.khuyenmai.index', ['status' => 'chua_den_han', 'search' => request('search')]) }}"
+               class="tab-filter-btn {{ request('status') === 'chua_den_han' ? 'active' : '' }}">
+                Chưa đến hạn
+            </a>
+            <a href="{{ route('admin.khuyenmai.index', ['status' => 'het_luot', 'search' => request('search')]) }}"
+               class="tab-filter-btn {{ request('status') === 'het_luot' ? 'active' : '' }}">
+                Hết lượt
+            </a>
+            <a href="{{ route('admin.khuyenmai.index', ['status' => 'het_han', 'search' => request('search')]) }}"
+               class="tab-filter-btn {{ request('status') === 'het_han' ? 'active' : '' }}">
+                Hết hạn
+            </a>
+            <a href="{{ route('admin.khuyenmai.index', ['status' => 'vo_hieu', 'search' => request('search')]) }}"
+               class="tab-filter-btn {{ request('status') === 'vo_hieu' ? 'active' : '' }}">
+                Vô hiệu
+            </a>
         </div>
 
         
@@ -197,9 +216,15 @@
                                     <div class="empty-state-icon"><i class="fa-solid fa-ticket-simple"></i></div>
                                     <h3>Chưa có mã khuyến mãi nào</h3>
                                     <p>Nhấn "Thêm mã mới" để tạo chương trình khuyến mãi đầu tiên.</p>
-                                    <a href="{{ route('admin.khuyenmai.create', request()->query()) }}" class="btn-reset-action">
-                                        <i class="fa-solid fa-plus"></i> Thêm ngay
-                                    </a>
+                                    @if(request('search') || request('status'))
+                                        <a href="{{ route('admin.khuyenmai.index') }}" class="btn-reset-action">
+                                            <i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc
+                                        </a>
+                                    @else
+                                        <a href="{{ route('admin.khuyenmai.create', request()->query()) }}" class="btn-reset-action">
+                                            <i class="fa-solid fa-plus"></i> Thêm ngay
+                                        </a>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

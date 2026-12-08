@@ -88,11 +88,14 @@ class DonHangController extends Controller
             $query->where('trang_thai', $request->status);
         }
 
+        $soDonChoDuyet = (clone $query)->where('trang_thai', 'Đang chờ duyệt')->count();
+        $soDonDangGiao = (clone $query)->where('trang_thai', 'Đang vận chuyển')->count();
+        $soDonHoanTat = (clone $query)->where('trang_thai', 'Đã nhận hàng')->count();
         $donHangs = $query->with('lichSuThanhToan')->orderBy('id', 'desc')->paginate(15)->withQueryString();
         $choDuyet = DonHang::where('trang_thai', 'Đang chờ duyệt')->count();
         $soTraHang = DonHang::where('trang_thai', 'Yêu cầu trả hàng')->count();
 
-        return view('admin.donhang.quanLyDH', compact('donHangs', 'choDuyet', 'soTraHang'));
+        return view('admin.donhang.quanLyDH', compact('donHangs', 'choDuyet', 'soTraHang', 'soDonChoDuyet', 'soDonDangGiao', 'soDonHoanTat'));
     }
 
     public function show($id)
