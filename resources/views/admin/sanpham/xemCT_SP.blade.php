@@ -201,14 +201,22 @@
                                     </td>
                                     @if(auth()->user()->isStaffOrAdmin())
                                         <td style="text-align: center;">
+                                            <div style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                                            @if(!$product->ctDonHangs()->where('ma_lo', $lo->ma_lo)->exists())
+                                                <a href="{{ route('admin.sanpham.lo_hang.edit', ['id' => $product->id, 'loHangId' => $lo->id] + request()->query()) }}"
+                                                   style="color: #2563eb; text-decoration: none; white-space: nowrap;">
+                                                    <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                                </a>
+                                            @endif
                                             <form action="{{ route('admin.sanpham.lo_hang.destroy', ['id' => $product->id, 'loHangId' => $lo->id] + request()->query()) }}"
-                                                  method="POST" onsubmit="return confirm('Bạn chắc chắn muốn xóa lô hàng này?')">
+                                                  method="POST" onsubmit="return confirm('Bạn chắc chắn muốn xóa lô hàng này?')" style="margin: 0;">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" style="border: 0; background: none; color: #dc2626; cursor: pointer;">
+                                                <button type="submit" style="border: 0; background: none; color: #dc2626; cursor: pointer; white-space: nowrap;">
                                                     <i class="fa-solid fa-trash"></i> Xóa
                                                 </button>
                                             </form>
+                                            </div>
                                         </td>
                                     @endif
                                 </tr>

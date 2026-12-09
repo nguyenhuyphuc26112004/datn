@@ -75,6 +75,8 @@ Route::prefix('admin')->group(function () {
             Route::get('/them', [SanPhamController::class, 'create'])->name('create');
             Route::post('/them', [SanPhamController::class, 'store'])->name('store');
             Route::get('/{id}/xem', [SanPhamController::class, 'show'])->name('show');
+            Route::get('/{id}/lo-hang/{loHangId}/sua', [SanPhamController::class, 'editLoHang'])->name('lo_hang.edit');
+            Route::put('/{id}/lo-hang/{loHangId}/sua', [SanPhamController::class, 'updateLoHang'])->name('lo_hang.update');
             Route::get('/{id}/sua', [SanPhamController::class, 'edit'])->name('edit');
             Route::put('/{id}/sua', [SanPhamController::class, 'update'])->name('update');
             Route::post('/{id}/nhap-kho', [SanPhamController::class, 'nhapKho'])->name('nhap_kho');

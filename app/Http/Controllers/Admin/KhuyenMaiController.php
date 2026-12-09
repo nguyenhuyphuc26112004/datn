@@ -13,10 +13,8 @@ class KhuyenMaiController extends Controller
 {
     public function index(Request $request)
     {
-        $statisticsQuery = KhuyenMai::query();
         $query = KhuyenMai::query();
         $now = Carbon::now();
-
         if ($request->filled('search')) {
             $s = $request->search;
             $query->where(function ($q) use ($s) {
@@ -47,14 +45,14 @@ class KhuyenMaiController extends Controller
             $query->where('trang_thai', 0);
         }
 
-        $tongMa = (clone $statisticsQuery)->count();
-        $soMaDangHoatDong = (clone $statisticsQuery)
+        $tongMa = (clone $query)->count();
+        $soMaDangHoatDong = (clone $query)
             ->where('trang_thai', 1)
             ->where('ngay_bat_dau', '<=', $now)
             ->where('ngay_ket_thuc', '>=', $now)
             ->whereColumn('so_luong', '>', 'da_dung')
             ->count();
-        $tongLuotDaDung = (clone $statisticsQuery)->sum('da_dung');
+        $tongLuotDaDung = (clone $query)->sum('da_dung');
 
         $khuyenMais = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
         return view('admin.khuyenmai.quanLyKM', compact(

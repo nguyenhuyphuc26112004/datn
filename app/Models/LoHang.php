@@ -45,7 +45,17 @@ class LoHang extends Model
         $today = Carbon::today();
         return $hsd->diffInDays($today, false) >= -$days && $hsd->gte($today);
     }
+    // public function phanTramGiamHsd(): float
+    // {
+    //     return $this->isSapHetHan()
+    //         ? (float) $this->giam_gia_phan_tram
+    //         : 0;
+    // }
 
+    // public function giaSauGiam(float $giaGoc): float
+    // {
+    //     return round($giaGoc * (100 - $this->phanTramGiamHsd()) / 100, 2);
+    // }
     public function getTrangThaiBadgeAttribute(): array
     {
         if ($this->so_luong_con_lai <= 0) {

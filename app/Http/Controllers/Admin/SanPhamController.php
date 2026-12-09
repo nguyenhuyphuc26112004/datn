@@ -142,6 +142,64 @@ class SanPhamController extends Controller
         return view('admin.sanpham.xemCT_SP', compact('product', 'loHangs'));
     }
 
+    public function editLoHang($id, $loHangId)
+    {
+        $product = SanPham::findOrFail($id);
+        $loHang = $product->loHangs()->whereKey($loHangId)->firstOrFail();
+
+        if ($product->ctDonHangs()->where('ma_lo', $loHang->ma_lo)->exists()) {
+            return redirect()->route('admin.sanpham.show', ['id' => $id])
+                ->with('error', 'Không thể sửa lô hàng đã được dùng trong đơn hàng.');
+        }
+
+        return view('admin.sanpham.suaLoHang', compact('product', 'loHang'));
+    }
+
+    public function updateLoHang(Request $request, $id, $loHangId)
+    {
+        $request->validate([
+            'so_luong_nhap' => 'required|integer|min:1',
+            'gia_nhap' => 'required|numeric|min:0',
+            'ngay_het_han' => 'required|date',
+        ], [
+            'so_luong_nhap.required' => 'Vui lòng nhập số lượng.',
+            'so_luong_nhap.integer' => 'Số lượng phải là số nguyên.',
+            'so_luong_nhap.min' => 'Số lượng phải lớn hơn 0.',
+            'gia_nhap.required' => 'Vui lòng nhập giá nhập.',
+            'gia_nhap.numeric' => 'Giá nhập phải là số.',
+            'gia_nhap.min' => 'Giá nhập không được âm.',
+            'ngay_het_han.required' => 'Vui lòng nhập hạn sử dụng.',
+            'ngay_het_han.date' => 'Hạn sử dụng không hợp lệ.',
+        ]);
+
+        $updated = DB::transaction(function () use ($id, $loHangId, $request) {
+            $product = SanPham::whereKey($id)->lockForUpdate()->firstOrFail();
+            $loHang = $product->loHangs()->whereKey($loHangId)->lockForUpdate()->firstOrFail();
+
+            if ($product->ctDonHangs()->where('ma_lo', $loHang->ma_lo)->exists()) {
+                return false;
+            }
+
+            $loHang->update([
+                'so_luong_nhap' => $request->input('so_luong_nhap'),
+                'so_luong_con_lai' => $request->input('so_luong_nhap'),
+                'gia_nhap' => $request->input('gia_nhap'),
+                'ngay_het_han' => $request->input('ngay_het_han'),
+            ]);
+            $product->dongBoThongTinLoHang();
+
+            return true;
+        });
+
+        if (!$updated) {
+            return redirect()->route('admin.sanpham.show', ['id' => $id] + $request->query())
+                ->with('error', 'Không thể sửa lô hàng đã được dùng trong đơn hàng.');
+        }
+
+        return redirect()->route('admin.sanpham.show', ['id' => $id] + $request->query())
+            ->with('success', 'Cập nhật lô hàng thành công.');
+    }
+
     public function edit($id)
     {
         $product = SanPham::findOrFail($id);
