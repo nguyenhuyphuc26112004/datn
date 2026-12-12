@@ -40,11 +40,21 @@ class LoHang extends Model
 
     public function isSapHetHan(int $days = 2): bool
     {
-        if (!$this->ngay_het_han || $this->isHetHan()) return false;
-        $hsd = Carbon::parse($this->ngay_het_han);
-        $today = Carbon::today();
-        return $hsd->diffInDays($today, false) >= -$days && $hsd->gte($today);
+        if (!$this->ngay_het_han) {
+            return false;
+        }
+
+        $homNay = Carbon::today();
+        $hanSuDung = Carbon::parse($this->ngay_het_han);
+
+        if ($hanSuDung->lt($homNay)) {
+            return false;
+        }
+
+        $ngayGioiHan = $homNay->copy()->addDays($days);
+        return $hanSuDung->lte($ngayGioiHan);
     }
+    
     // public function phanTramGiamHsd(): float
     // {
     //     return $this->isSapHetHan()
@@ -52,10 +62,7 @@ class LoHang extends Model
     //         : 0;
     // }
 
-    // public function giaSauGiam(float $giaGoc): float
-    // {
-    //     return round($giaGoc * (100 - $this->phanTramGiamHsd()) / 100, 2);
-    // }
+    
     public function getTrangThaiBadgeAttribute(): array
     {
         if ($this->so_luong_con_lai <= 0) {

@@ -97,6 +97,35 @@
                             <span>{{ number_format($thanhTien, 0, ',', '.') }}đ</span>
                         </div>
                     @endforeach
+                    {{-- @foreach ($cTGioHang as $cTGH)
+                        @php 
+                            $thanhTienGoc = $cTGH['so_luong'] * $cTGH['gia'];
+                            $thanhTien = $cTGH['tong_tien_san_pham'];
+                            $tongTien += $thanhTien;
+                        @endphp
+                        <div class="cart-info">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="{{ asset('uploads/' . $cTGH['anh']) }}" style="width:50px; height:50px; object-fit:cover;">
+                                <div>
+                                    <b>{{ $cTGH['ten'] }}</b><br>
+                                    <small>x{{ $cTGH['so_luong'] }}</small>
+                                    @foreach($cTGH['so_luong_duoc_giam'] as $mucGiam)
+                                        <br><small style="color:#15803d;font-weight:600;">
+                                            Giảm {{ rtrim(rtrim(number_format($mucGiam['phan_tram'], 2, '.', ''), '0'), '.') }}% cho {{ $mucGiam['so_luong'] }}/{{ $cTGH['so_luong'] }} {{ $cTGH['don_vi']}}
+                                        </small>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <span style="text-align:right;">
+                                @if($cTGH['tien_giam_san_pham'] > 0)
+                                    <small style="display:block;color:#64748b;text-decoration:line-through;">
+                                        {{ number_format($thanhTienGoc, 0, ',', '.') }}đ
+                                    </small>
+                                @endif
+                                <strong>{{ number_format($thanhTien, 0, ',', '.') }}đ</strong>
+                            </span>
+                        </div>
+                    @endforeach --}}
 
                     @php 
                         $tongTienHang = $tongTien; 

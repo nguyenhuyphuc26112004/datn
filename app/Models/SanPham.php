@@ -61,6 +61,25 @@ class SanPham extends Model
         ]);
     }
 
+    public function moPhongXuatKhoTheoFEFO(int $soLuongXuat): array{
+        
+        $ketQuaXuat = [];
+        $conLaiCanXuat = $soLuongXuat;
+        foreach($this->loHangsKhaDung()->get() as $lo){
+            if($conLaiCanXuat <= $soLuongXuat)
+                break;
+            $layTuLo = min($conLaiCanXuat, $lo->so_luong_con_lai);
+            $ketQuaXuat[] = [
+                'ma_lo' => $lo->ma_lo,
+                'so_luong' => $layTuLo,
+                'ngay_het_han' => $lo->ngay_het_han,
+                'giam_gia_phan_tram' => $lo->phanTramGiamHsd(),
+            ];
+            $conLaiCanXuat -= $layTuLo;
+        }
+        return $ketQuaXuat;
+    }
+    
     public function xuatKhoTheoFEFO(int $soLuongXuat): array
     {
         $ketQuaXuat = [];

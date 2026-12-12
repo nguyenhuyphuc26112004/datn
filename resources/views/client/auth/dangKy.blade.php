@@ -55,11 +55,7 @@
                     <i class="fa-solid fa-shield-halved"></i>
                     <div class="error"><span>{{ $errors->first('nhapLaiMatKhau') }}</span></div>
                 </div>
-                <div>
-                    <label>
-                        <input type="checkbox" name="" id="show_matKhau"> Hiện mật khẩu
-                    </label>
-                </div>
+                
 
                 <div class="gender-box">
                     <span>Giới tính:</span>
@@ -122,15 +118,6 @@ form.addEventListener("submit", function (e) {
         }
     });
 
-    const genderChecked = form.querySelector("input[name='gioiTinh']:checked");
-    const genderErrorSpan = document.querySelector(".gender-box + .error span");
-    if (!genderChecked) {
-        if (genderErrorSpan) genderErrorSpan.textContent = "Vui lòng chọn giới tính!";
-        isValid = false;
-    } else if (genderErrorSpan) {
-        genderErrorSpan.textContent = "";
-    }
-
     if (!isValid) {
         e.preventDefault();
     }
@@ -153,6 +140,7 @@ form.querySelectorAll("input").forEach(input => {
         });
     }
 });
+
 </script>
 </body>
 </html>

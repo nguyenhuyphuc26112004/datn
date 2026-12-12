@@ -74,6 +74,52 @@
         </div>
 
         <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background: #f0f9ff; color: #0284c7;">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Tổng phí ship trong kỳ lọc</span>
+                <span class="stat-value" style="font-size: 20px; color: #0369a1;">
+                    {{ number_format($phiShipFiltered ?? 0, 0, ',', '.') }} đ
+                </span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background: #fff1f2; color: #e11d48;">
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Giá vốn trong kỳ lọc</span>
+                <span class="stat-value" style="font-size: 20px; color: #be123c;">
+                    {{ number_format($giaVonFiltered ?? 0, 0, ',', '.') }} đ
+                </span>
+            </div>
+        </div>
+
+        @php
+            $loiLo = $loiLoFiltered ?? ((($totalFiltered ?? 0) - ($phiShipFiltered ?? 0)) - ($giaVonFiltered ?? 0));
+            $isLoi = $loiLo > 0;
+            $isLo = $loiLo < 0;
+            $nhanLoiLo = $isLoi ? 'Lời trong kỳ lọc' : ($isLo ? 'Lỗ trong kỳ lọc' : 'Hòa vốn trong kỳ lọc');
+            $mauLoiLo = $isLoi ? '#047857' : ($isLo ? '#b91c1c' : '#475569');
+            $nenIconLoiLo = $isLoi ? '#d1fae5' : ($isLo ? '#fee2e2' : '#f1f5f9');
+            $iconLoiLo = $isLoi ? 'fa-arrow-trend-up' : ($isLo ? 'fa-arrow-trend-down' : 'fa-minus');
+        @endphp
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background: {{ $nenIconLoiLo }}; color: {{ $mauLoiLo }};">
+                <i class="fa-solid {{ $iconLoiLo }}"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">{{ $nhanLoiLo }}</span>
+                <span class="stat-value" style="font-size: 20px; color: {{ $mauLoiLo }};">
+                    {{ $isLo ? '-' : '' }}{{ number_format(abs($loiLo), 0, ',', '.') }} đ
+                </span>
+            </div>
+        </div>
+
+        <div class="stat-card">
             <div class="stat-icon-wrapper" style="background: #fffbeb; color: #d97706;">
                 <i class="fa-solid fa-receipt"></i>
             </div>
@@ -90,8 +136,8 @@
             <div class="card-header-tools" style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
                 <strong style="font-size: 15px; color: #0f172a;"><i class="fa-solid fa-chart-area" style="color: #2563eb;"></i> Doanh thu theo 12 tháng</strong>
             </div>
-            <div style="padding: 20px;">
-                <canvas id="revChart" style="max-height: 280px;"></canvas>
+            <div style="padding: 20px; ">
+                <canvas id="revChart" style=" max-height: 280px;"></canvas>
             </div>
         </div>
 
@@ -105,7 +151,14 @@
         </div>
     </div>
 
-    
+    {{-- <div class="card-container" style="margin-bottom: 28px;">
+        <div class="card-header-tools" style="background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+            <strong style="font-size: 15px; color: #0f172a;"><i class="fa-solid fa-chart-column" style="color: #2563eb;"></i> Doanh thu Top 5 sản phẩm</strong>
+        </div>
+        <div style="padding: 20px;">
+            <canvas id="revenueBarChart" style="max-height: 320px;"></canvas>
+        </div>
+    </div> --}}
 
     
     <div class="card-container">
@@ -209,7 +262,73 @@
         }
     });
 
-    
+    // new Chart(document.getElementById('revenueBarChart'), {
+    //     type: 'bar',
+    //     data: {
+    //         labels: {!! json_encode($spNames) !!},
+    //         datasets: [{
+    //             label: 'Doanh thu (VNĐ)',
+    //             data: {!! json_encode($spRevenues) !!},
+    //             backgroundColor: '#2563eb',
+    //             borderRadius: 6
+    //         }]
+    //     },
+    //     options: {
+    //         responsive: true,
+    //         maintainAspectRatio: false,
+    //         scales: {
+    //             y: {
+    //                 beginAtZero: true,
+    //                 ticks: {
+    //                     callback: value => Number(value).toLocaleString('vi-VN') + ' đ'
+    //                 }
+    //             }
+    //         },
+    //         plugins: {
+    //             tooltip: {
+    //                 callbacks: {
+    //                     label: context =>
+    //                         'Doanh thu: ' + Number(context.raw).toLocaleString('vi-VN') + ' đ'
+    //                 }
+    //             }
+    //         }
+    //     }
+    // });
+
+//     new Chart(document.getElementById('revenueBarChart'), {
+//     type: 'bar',
+//     data: {
+//         labels: @json($spNames), 
+//         datasets: [{
+//             label: 'Doanh thu (VNĐ)',
+//             data: @json($spRevenues), 
+//             backgroundColor: '#2563eb',
+//             borderRadius: 6
+//         }]
+//     },
+//     options: {
+//         indexAxis: 'y', 
+//         responsive: true,
+//         maintainAspectRatio: false,
+//         scales: {
+//             x: { 
+//                 beginAtZero: true,
+//                 ticks: {
+//                     callback: value => Number(value).toLocaleString('vi-VN') + ' đ'
+//                 }
+//             }
+//         },
+//         plugins: {
+//             tooltip: {
+//                 callbacks: {
+//                     label: context =>
+//                         'Doanh thu: ' + Number(context.parsed.x).toLocaleString('vi-VN') + ' đ'
+//                 }
+//             }
+//         }
+//     }
+// });
+
 
 </script>
 @endpush

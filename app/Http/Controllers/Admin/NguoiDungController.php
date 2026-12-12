@@ -71,7 +71,7 @@ class NguoiDungController extends Controller
             'ho_ten' => 'required|string|max:255',
             'ten_dang_nhap' => 'required|string|max:255|unique:nguoi_dung,ten_dang_nhap',
             'email' => 'required|email|max:255|unique:nguoi_dung,email',
-            'mat_khau' => 'required|string|min:6',
+            'mat_khau' => 'required|string|min:',
             'gioi_tinh' => 'required|in:Nam,Nữ',
             'id_vai_tro' => 'required|exists:vai_tro,id',
         ], [
@@ -130,6 +130,8 @@ class NguoiDungController extends Controller
             $rolesQuery->whereIn('ten', ['USER', 'STAFF']);
         }
         $roles = $rolesQuery->get();
+
+        return view('admin.nguoidung.capNhat_ND', compact('user', 'roles'));
     }
     public function update(Request $request, $id)
     {

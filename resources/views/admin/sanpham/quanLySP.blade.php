@@ -164,7 +164,8 @@
                                 $today = \Carbon\Carbon::today();
                                 if ($hsd->lt($today)) {
                                     $isExpired = true;
-                                } elseif ($hsd->diffInDays($today, false) >= -2 && $hsd->gte($today)) {
+                                } elseif ( $hsd->gte($today) 
+                                            && $hsd->lte($today->copy()->addDays(2))) {
                                     $isNearExpiry = true;
                                 }
                             }
@@ -401,7 +402,7 @@
         const priceInput = document.getElementById('importGiaNhap');
 
         form.action = `/admin/san-pham/${productId}/nhap-kho${window.location.search}`;
-        nameSpan.innerText = productName;
+        nameSpan.textContent = productName;
         priceInput.value = '';
 
         modal.style.display = 'flex';
@@ -426,13 +427,13 @@
         deleteBtn.action = `/admin/san-pham/${productId}/xoa${window.location.search}`;
 
         if (totalOrders > 0) {
-            orderCount.innerText = totalOrders;
+            orderCount.textContent = totalOrders;
             modalAlert.style.display = 'flex';
             modalInfo.style.display = 'none';
             deleteBtn.style.display = 'none';
             disabledDeleteBtn.style.display = 'inline-block';
         } else {
-            productNameInfo.innerText = `#${productId} - ${productName}`;
+            productNameInfo.textContent = `#${productId} - ${productName}`;
             modalAlert.style.display = 'none';
             modalInfo.style.display = 'block';
             deleteBtn.style.display = 'block';

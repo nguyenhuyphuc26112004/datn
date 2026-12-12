@@ -70,6 +70,48 @@ class OrderController extends Controller
 
         return Str::contains($c, ['ha noi', 'hanoi']) ? 25000 : 50000;
     }
+
+    // private function tinhGiaSauGiam(float $giaGoc, float $phanTramGiam): float{
+    //     return round($giaGoc * (100 - $phanTramGiam) / 100, 2);
+    // }
+    // private function tinhChiTietGiaTheoLo(SanPham $sanPham, array $ketQuaXuat): array{
+    //     $chiTiet = [];
+    //     $soLuongTheoMucGiam = [];
+    //     $tienGiam = 0;
+    //     $tongTien = 0;
+    //     foreach($ketQuaXuat as $phanBo){
+    //         $soLuong = $phanBo['so_luong'];
+    //         $phanTramGiam = (float) $phanBo['giam_gia_phan_tram'];
+    //         $giaSauGiam = $this->tinhGiaSauGiam($sanPham->gia, $phanTramGiam);
+    //         $tienGiamLo = round(($sanPham->gia - $giaSauGiam ) * $soLuong, 2);
+
+    //         $chiTiet[] = [
+    //             'ma_lo' => $phanBo['ma_lo'],
+    //             'so_luong' => $soLuong,
+    //             'gia' => $giaSauGiam
+    //         ];
+    //         $tongTien = $tongTien + $giaSauGiam * $soLuong;
+    //         $tienGiam = $tienGiam + $tienGiamLo;
+    //         if($phanTramGiam > 0){
+    //             $key = (string) $phanTramGiam;
+    //             $soLuongTheoMucGiam[$key] = ($soLuongTheoMucGiam[$key] ?? 0) + $soLuong;
+    //         }
+    //     }
+    //     $chiTietMucGiam = [];
+    //     foreach($soLuongTheoMucGiam as $phanTram => $soLuong) {
+    //         $chiTietMucGiam[] = [
+    //             'phan_tram' => (float) $phanTram,
+    //             'so_luong' => $soLuong 
+    //         ];
+    //     }
+    //     return [
+    //         'chi_tiet' => $chiTiet,
+    //         'so_luong_duoc_giam' => $chiTietMucGiam,
+    //         'tien_giam' => $tienGiam,
+    //         'tong_tien' => $tongTien
+    //     ];
+    // }
+
     public function datHang(Request $request)
     {
         if (!session()->has('idNguoiDung')) {
@@ -140,9 +182,17 @@ class OrderController extends Controller
             if (!empty($cartErrors)) {
                 return redirect()->route('client.gioHang')->with('errorCart', $cartErrors);
             }
-
-            
         }
+
+        // foreach($cTGioHang as &$item){
+        //     $sanPham = SanPham::findOrFail($item['id_san_pham']);
+        //     $ketQuaXuat = $sanPham->moPhongXuatKhoTheoFEFO($item['so_luong']);
+        //     $chiTietGiam = $this->tinhChiTietGiaTheoLo($sanPham, $ketQuaXuat);
+        //     $item['tien_giam_san_pham'] = $chiTietGiam['tien_giam'];
+        //     $item['tong_tien_san_pham'] = $chiTietGiam['tong_tien'];
+        //     $item['so_luong_duoc_giam'] = $chiTietGiam['so_luong_duoc_giam'];
+        // }
+        // unset($item);
 
         $tongTienTamTinh = 0;
         foreach ($cTGioHang as $it) {

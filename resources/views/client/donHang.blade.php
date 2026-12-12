@@ -536,7 +536,6 @@
                                         return $item->gia * $item->so_luong;
                                     });
                                     
-                                    $unitPrice = $totalQty > 0 ? $totalPrice / $totalQty : $firstItem->gia;
                                 @endphp
 
                                 <div class="product-preview">
@@ -544,7 +543,7 @@
                                         alt="{{ $product->ten ?? 'Sản phẩm' }}">
                                     <div class="product-preview-info">
                                         <div class="pname">{{ $product->ten ?? 'Sản phẩm không còn tồn tại' }}</div>
-                                        <div class="pqty">x{{ $totalQty }} &nbsp;·&nbsp; {{ number_format($unitPrice, 0, ',', '.') }}đ/sp</div>
+                                        <div class="pqty">x{{ $totalQty }} &nbsp;·&nbsp; {{ number_format($firstItem->gia, 0, ',', '.') }}đ/sp</div>
                                     </div>
                                     <div class="product-preview-price">{{ number_format($totalPrice, 0, ',', '.') }}đ</div>
                                 </div>

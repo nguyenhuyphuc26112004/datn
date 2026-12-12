@@ -147,6 +147,11 @@ class SanPhamController extends Controller
         $product = SanPham::findOrFail($id);
         $loHang = $product->loHangs()->whereKey($loHangId)->firstOrFail();
 
+        if ($loHang->isHetHan()) {
+            return redirect()->route('admin.sanpham.show', ['id' => $id])
+                ->with('error', 'Không thể sửa lô hàng đã quá hạn.');
+        }
+
         if ($product->ctDonHangs()->where('ma_lo', $loHang->ma_lo)->exists()) {
             return redirect()->route('admin.sanpham.show', ['id' => $id])
                 ->with('error', 'Không thể sửa lô hàng đã được dùng trong đơn hàng.');
@@ -176,6 +181,10 @@ class SanPhamController extends Controller
             $product = SanPham::whereKey($id)->lockForUpdate()->firstOrFail();
             $loHang = $product->loHangs()->whereKey($loHangId)->lockForUpdate()->firstOrFail();
 
+            if ($loHang->isHetHan()) {
+                return false;
+            }
+
             if ($product->ctDonHangs()->where('ma_lo', $loHang->ma_lo)->exists()) {
                 return false;
             }
@@ -193,7 +202,7 @@ class SanPhamController extends Controller
 
         if (!$updated) {
             return redirect()->route('admin.sanpham.show', ['id' => $id] + $request->query())
-                ->with('error', 'Không thể sửa lô hàng đã được dùng trong đơn hàng.');
+                ->with('error', 'Không thể sửa lô hàng đã quá hạn hoặc đã được dùng trong đơn hàng.');
         }
 
         return redirect()->route('admin.sanpham.show', ['id' => $id] + $request->query())

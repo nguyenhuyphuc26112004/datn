@@ -78,3 +78,5 @@ npm run dev
 Giữ lệnh này hoạt động, sau đó chạy `php artisan serve` ở cửa sổ PowerShell khác.
 
 
+'regex:/[A-Z]/',        
+'regex:/[^A-Za-z0-9]/'

@@ -13,7 +13,6 @@ body {
     background: #f5f7fa;
 }
 
-/* hiệu ứng load trang */
 .page {
     animation: fadeIn 0.6s ease;
 }
@@ -29,7 +28,6 @@ body {
     }
 }
 
-/* khung register */
 .register {
     width: 800px;
     height: 450px;
@@ -40,10 +38,9 @@ body {
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
 }
 
-/* ================= LEFT ================= */
 .left-register {
     width: 60%;
-    padding: 40px;
+    padding: 20px 40px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -61,7 +58,6 @@ body {
     flex-direction: column;
 }
 
-/* input box */
 .input-box {
     position: relative;
     margin-bottom: 12px;
@@ -81,7 +77,6 @@ body {
     background: #fff;
 }
 
-/* icon */
 .input-box i {
     position: absolute;
     right: 15px;
@@ -93,7 +88,6 @@ body {
     transition: 0.3s;
 }
 
-/* ===== ERROR ===== */
 .error {
     display: none;
     margin-top: 12px;
@@ -102,26 +96,22 @@ body {
     text-align: left;
     padding-left: 15px;
 }
-/* khi có lỗi thì hiện thông báo */
 
 .input-box.has-error .error {
     display: block;
 }
-/* input viền đỏ */
 .input-box.has-error input {
     outline: 1px solid red;
 }
 
-/* icon nhích lên để tránh đè error */
 .input-box.has-error i {
     top: 33.3%;
     color: red;
 }
 
-/* button */
 .left-register button {
     width: 75%;
-    margin: 0 auto ;
+    margin: 20px auto ;
     padding: 12px;
     background: linear-gradient(to right, #094b46, #009a57);
     border: none;
@@ -137,7 +127,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* ================= RIGHT ================= */
 .right-register {
     width: 40%;
     background: linear-gradient(135deg, #00dd59, #009a57);

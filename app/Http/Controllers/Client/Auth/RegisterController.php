@@ -21,7 +21,11 @@ class RegisterController extends Controller
             'hoVaTen' => 'required',
             'email' => 'required|email|unique:nguoi_dung,email',
             'tenDangNhap' => 'required|unique:nguoi_dung,ten_dang_nhap',
-            'matKhau' => 'required|min:8|max:32',
+            'matKhau' => [
+                'required',
+                'min:8',
+                'max:32',
+            ],            
             'nhapLaiMatKhau' => 'required|same:matKhau',
             'gioiTinh' => 'required|in:nam,nu',
         ], [
