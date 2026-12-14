@@ -13,9 +13,7 @@ class OrderSuccessMail extends Mailable
 
     public $donHang;
 
-    /**
-     * Create a new message instance.
-     */
+    
     public function __construct(DonHang $donHang)
     {
         $this->donHang = $donHang;

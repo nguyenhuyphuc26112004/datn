@@ -152,10 +152,6 @@
     border-bottom: 1px solid #f1f5f9;
 }
 
-.order-product-item.last-item {
-    border-bottom: none;
-}
-
 .order-product-img-box {
     width: 60px;
     height: 60px;

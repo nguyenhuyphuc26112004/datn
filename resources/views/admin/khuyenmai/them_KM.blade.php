@@ -198,25 +198,22 @@
 
 @push('scripts')
 <script>
-    function updatePreviewLabel() {
-        const ten = document.getElementById('ten_chuong_trinh').value || 'Nhập tên chương trình ở bên dưới';
-        document.getElementById('previewLabel').textContent = ten;
-    }
+    
 
     function toggleLoaiGiam(type) {
-        const addonLabel = document.getElementById('donViGiamLabel');
+        const donViGiam = document.getElementById('donViGiamLabel');
         const giamToiDaGroup = document.getElementById('giamToiDaGroup');
         const optPT = document.getElementById('opt-phan-tram');
         const optTM = document.getElementById('opt-tien-mat');
 
         if (type === 'phan_tram') {
-            addonLabel.textContent = '%';
+            donViGiam.textContent = '%';
             giamToiDaGroup.style.opacity = '1';
             giamToiDaGroup.style.pointerEvents = 'auto';
             optPT.classList.add('selected');
             optTM.classList.remove('selected');
         } else {
-            addonLabel.textContent = 'đ';
+            donViGiam.textContent = 'đ';
             giamToiDaGroup.style.opacity = '0.4';
             giamToiDaGroup.style.pointerEvents = 'none';
             optTM.classList.add('selected');

@@ -38,8 +38,8 @@
     @endif
 
     @php
-        $groupedItems = collect($ctDonHang)->groupBy('id_san_pham');
-        $tongTienGoc = collect($ctDonHang)->sum(fn($ct) => ($ct->gia ?? 0) * ($ct->so_luong ?? 0));
+        $groupedItems = $ctDonHang->groupBy('id_san_pham');
+        $tongTienGoc = $ctDonHang->sum(fn($ct) => ($ct->gia ) * ($ct->so_luong));
 
         $badgeTrangThai = match($donHang->trang_thai) {
             'Đang chờ duyệt'    => ['bg' => '#fef3c7', 'color' => '#92400e'],
@@ -97,7 +97,7 @@
                         <span class="admin-info-label">Phương thức thanh toán:</span>
                         <span class="admin-info-value">
                             <span class="payment-method-tag">
-                                {{ $donHang->lichSuThanhToan->pt_thanh_toan === 'Banking' ? 'Chuyển khoản VietQR' : ($donHang->lichSuThanhToan->pt_thanh_toan ?? 'Thanh toán khi nhận hàng (COD)') }}
+                                {{ $donHang->lichSuThanhToan->pt_thanh_toan === 'ONLINE' ? 'Chuyển khoản VietQR' : 'Trả tiền khi nhận hàng' }}
                             </span>
                         </span>
                     </div>
@@ -141,7 +141,7 @@
                         <span class="admin-info-label">Tạm tính:</span>
                         <span class="admin-info-value" style="font-weight: 600;">{{ number_format($tongTienGoc, 0, ',', '.') }} đ</span>
                     </div>
-                    @if(($donHang->tien_giam ?? 0) > 0)
+                    @if($donHang->tien_giam > 0)
                     <div class="admin-info-row">
                         <span class="admin-info-label">Mã giảm giá:</span>
                         <span class="admin-info-value">
@@ -158,8 +158,8 @@
                     @endif
                     <div class="admin-info-row">
                         <span class="admin-info-label">Phí vận chuyển:</span>
-                        <span class="admin-info-value" style="color: {{ ($donHang->phi_van_chuyen ?? 0) == 0 ? '#16a34a' : 'inherit' }}; font-weight: 600;">
-                            {{ ($donHang->phi_van_chuyen ?? 0) == 0 ? 'Miễn phí (Freeship)' : number_format($donHang->phi_van_chuyen, 0, ',', '.') . ' đ' }}
+                        <span class="admin-info-value" style="color: {{ $donHang->phi_van_chuyen == 0 ? '#16a34a' : 'inherit' }}; font-weight: 600;">
+                            {{ $donHang->phi_van_chuyen == 0 ? 'Miễn phí (Freeship)' : number_format($donHang->phi_van_chuyen, 0, ',', '.') . ' đ' }}
                         </span>
                     </div>
                     <div class="order-total-divider">
@@ -185,9 +185,8 @@
                         $item = $items->first();
                         $totalQty = $items->sum('so_luong');
                         $thanhTien = $items->sum(fn($detail) => $detail->gia * $detail->so_luong);
-                        $unitPrice = $totalQty > 0 ? $thanhTien / $totalQty : $item->gia;
                     @endphp
-                    <div class="order-product-item {{ $loop->last ? 'last-item' : '' }}">
+                    <div class="order-product-item">
                         <div class="order-product-img-box">
                             @if($item->anh_san_pham)
                                 <img src="{{ asset('uploads/' . $item->anh_san_pham) }}" alt="{{ $item->ten_san_pham }}"
@@ -201,7 +200,7 @@
                         <div class="order-product-info">
                             <div class="order-product-name">{{ $item->ten_san_pham }}</div>
                             <div class="order-product-price">
-                                Đơn giá: <strong>{{ number_format($unitPrice, 0, ',', '.') }} đ</strong>
+                                Đơn giá: <strong>{{ number_format($item->gia, 0, ',', '.') }} đ</strong>
                             </div>
                             <div class="order-product-qty">
                                 Số lượng: <span class="order-product-qty-badge">x{{ $totalQty }}</span>

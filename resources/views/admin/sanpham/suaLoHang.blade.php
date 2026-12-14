@@ -44,7 +44,7 @@
                     <div>
                         <label for="gia_nhap">Giá nhập (VNĐ) <span style="color: #dc2626;">*</span></label>
                         <input type="number" id="gia_nhap" name="gia_nhap" min="0" step="any"
-                               value="{{ old('gia_nhap', $loHang->gia_nhap) }}" required
+                               value="{{ old('gia_nhap', $loHang->gia_nhap) }}" readonly 
                                style="display: block; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
                         @error('gia_nhap')
                             <span style="color: #dc2626; font-size: 13px;">{{ $message }}</span>

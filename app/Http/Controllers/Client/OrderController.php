@@ -39,19 +39,12 @@ class OrderController extends Controller
 
     private function tinhPhiVanChuyen($tongTien, $lat = null, $lng = null, $diaChi = '')
     {
-        if ($tongTien >= 300000 || $tongTien <= 0) return 0;
+        if ($tongTien >= 500000 || $tongTien <= 0) return 0;
 
         if (!empty($lat) && !empty($lng)) {
             $km = $this->calculateDistance($this->shopLat, $this->shopLng, (float)$lat, (float)$lng
             );
-            return match (true) {
-                $km <= 5  => 0,
-                $km <= 10 => 12000,
-                $km <= 15 => 20000,
-                $km <= 30 => 30000,
-                $km <= 50 => 40000,
-                default   => 50000,
-            };
+            return $km < 4 ? 0 : min(50000, (int) (round(($km * 3000) / 1000) * 1000));
         }
 
         $c = Str::ascii(mb_strtolower($diaChi));

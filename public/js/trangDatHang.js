@@ -16,7 +16,7 @@ function tinhKhoangCachKm(lat1, lon1, lat2, lon2) {
 }
 
 const boDau = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-const tinhPhiKm = km => km <= 5 ? 0 : km <= 10 ? 12000 : km <= 15 ? 20000 : km <= 30 ? 30000 : km <= 50 ? 40000 : 50000;
+const tinhPhiKm = km => km < 4 ? 0 : Math.min(50000, Math.round((km * 3000) / 1000) * 1000);
 
 function tinhPhiText(addr) {
     const c = boDau(addr);
@@ -40,7 +40,7 @@ function capNhatPhiShipTuToaDo(lat, lng) {
 
     if (!hasAddress) {
         note = 'Nhập địa chỉ để tính phí';
-    } else if (window.TONG_TIEN_HANG >= 300000) {
+    } else if (window.TONG_TIEN_HANG >= 500000) {
         fee = 0;
         note = 'Miễn phí giao hàng (Freeship)';
     } else if (lat && lng) {
@@ -87,12 +87,6 @@ function tinhLaiTongThanhToan() {
 
 
     capNhatQrCode(tongCuoi);
-}
-
-function toggleQR(show) {
-    const qrArea = document.getElementById('qr_code_area');
-    if (qrArea)
-        qrArea.style.display = show ? "block" : "none";
 }
 
 function capNhatQrCode(soTien) {

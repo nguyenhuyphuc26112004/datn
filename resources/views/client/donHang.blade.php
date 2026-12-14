@@ -494,8 +494,7 @@
                             default => 'fa-circle',
                         };
                         
-                        $spItems = $dH->ctDonHangs;
-                        $groupedItems = $spItems->groupBy('id_san_pham');
+                        $groupedItems = $dH->ctDonHangs->groupBy('id_san_pham');
                         $showLimit = 2;
 
                         // $spItems = $dH->ctDonHangs;
@@ -527,23 +526,17 @@
                                         continue;
                                     $displayedCount++;
 
-                                    $firstItem = $items->first();
-                                    $product = $firstItem->sanPham;
-                                    
+                                    $item = $items->first();
                                     $totalQty = $items->sum('so_luong');
-                                    
-                                    $totalPrice = $items->sum(function($item) {
-                                        return $item->gia * $item->so_luong;
-                                    });
-                                    
+                                    $totalPrice = $items->sum(fn($item) => $item->gia * $item->so_luong);
                                 @endphp
 
                                 <div class="product-preview">
-                                    <img src="{{ asset('uploads/' . ($product->anh ?? 'default.jpg')) }}"
-                                        alt="{{ $product->ten ?? 'Sản phẩm' }}">
+                                    <img src="{{ asset('uploads/' . $item->sanPham->anh) }}"
+                                        alt="{{ $item->sanPham->ten }}">
                                     <div class="product-preview-info">
-                                        <div class="pname">{{ $product->ten ?? 'Sản phẩm không còn tồn tại' }}</div>
-                                        <div class="pqty">x{{ $totalQty }} &nbsp;·&nbsp; {{ number_format($firstItem->gia, 0, ',', '.') }}đ/sp</div>
+                                        <div class="pname">{{ $item->sanPham->ten }}</div>
+                                        <div class="pqty">x{{ $totalQty }} &nbsp;·&nbsp; {{ number_format($item->gia, 0, ',', '.') }}đ/sp</div>
                                     </div>
                                     <div class="product-preview-price">{{ number_format($totalPrice, 0, ',', '.') }}đ</div>
                                 </div>
@@ -557,10 +550,10 @@
                             @endif
                             {{-- @foreach ($spItems->take($showLimit) as $ct)
                                 <div class="product-preview">
-                                    <img src="{{ asset('uploads/' . ($ct->sanPham->anh ?? 'default.jpg')) }}"
-                                         alt="{{ $ct->sanPham->ten ?? 'Sản phẩm' }}">
+                                    <img src="{{ asset('uploads/' . $ct->sanPham->anh) }}"
+                                         alt="{{ $ct->sanPham->ten }}">
                                     <div class="product-preview-info">
-                                        <div class="pname">{{ $ct->sanPham->ten ?? 'Sản phẩm không còn tồn tại' }}</div>
+                                        <div class="pname">{{ $ct->sanPham->ten }}</div>
                                         <div class="pqty">x{{ $ct->so_luong }} &nbsp;·&nbsp; {{ number_format($ct->gia, 0, ',', '.') }}đ/sp</div>
                                     </div>
                                     <div class="product-preview-price">{{ number_format($ct->gia * $ct->so_luong, 0, ',', '.') }}đ</div>
@@ -593,7 +586,7 @@
                             <div class="card-footer-total">
                                 <span class="total-label">Tổng thanh toán:</span>
                                 <span class="total-value">{{ number_format($dH->tong_tien, 0, ',', '.') }}đ</span>
-                                <span class="pt-badge">{{ $dH->lichSuThanhToan->pt_thanh_toan ?? 'COD' }}</span>
+                                <span class="pt-badge">{{ $dH->lichSuThanhToan->pt_thanh_toan }}</span>
                             </div>
 
                             <div class="card-footer-actions">

@@ -94,7 +94,8 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        $request->session()->invalidate();
+        $request->session()->forget(['tenDangNhap', 'idNguoiDung', 'vaiTro']);
+        $request->session()->regenerate();
         $request->session()->regenerateToken();
 
         return redirect()->route('client.dangNhap')->with('successLogin', 'Đăng xuất thành công!');

@@ -145,9 +145,9 @@
                             <span>Phí vận chuyển:</span>
                             <span id="hienThiPhiShip">{{ $diaChiCheckout === '' ? 'Nhập địa chỉ để tính phí' : '' }}</span>
                         </div>
-                        @if($tongTienHang < 300000)
+                        @if($tongTienHang < 500000)
                             <small style="color: #ea580c; display: block; margin-top: 2px;">
-                                💡 Mua thêm {{ number_format(300000 - $tongTienHang, 0, ',', '.') }}đ để được <b>Freeship toàn quốc</b>!
+                                💡 Mua thêm {{ number_format(500000 - $tongTienHang, 0, ',', '.') }}đ để được <b>Freeship toàn quốc</b>!
                             </small>
                         @endif
                     </div>
@@ -214,8 +214,8 @@
                     <div id="payment_section">
                         <div class="payment-box" style="margin-top:20px; border:1px solid #eee; padding:15px; border-radius:8px;">
                             <b>Phương thức thanh toán *</b><br><br>
-                            <label><input type="radio" name="pt_thanh_toan" value="COD" checked onclick="toggleQR(false)"> Tiền mặt khi nhận hàng (COD)</label><br><br>
-                            <label><input type="radio" name="pt_thanh_toan" value="ONLINE" onclick="toggleQR(true)"> Chuyển khoản VietQR</label>
+                            <label><input type="radio" name="pt_thanh_toan" value="COD" checked> Tiền mặt khi nhận hàng (COD)</label><br><br>
+                            <label><input type="radio" name="pt_thanh_toan" value="ONLINE"> Chuyển khoản VietQR</label>
                             
                             @php 
                                 $qrUrlBanDau = "https://img.vietqr.io/image/{$bankID}-{$accountNo}-compact2.png?amount={$tongThanhToanBanDau}&addInfo={$maChuyenKhoan}&accountName={$accountName}";
@@ -326,17 +326,12 @@
                     onlineRadio.checked = true;
                 }
                 
-                const qrArea = document.getElementById('qr_code_area');
-                if (qrArea) {
-                    qrArea.style.display = "block";
-                    
-                    let tongTienText = document.getElementById('displayTongSauGiam') 
-                                       ? document.getElementById('displayTongSauGiam').innerText 
-                                       : document.getElementById('hienThiTongThanhToan').innerText;
-                    let soTien = parseInt(tongTienText.replace(/\D/g, '')) || window.TONG_TIEN_HANG;
-                    if (typeof capNhatQrCode === 'function') {
-                        capNhatQrCode(soTien);
-                    }
+                let tongTienText = document.getElementById('displayTongSauGiam')
+                                   ? document.getElementById('displayTongSauGiam').innerText
+                                   : document.getElementById('hienThiTongThanhToan').innerText;
+                let soTien = parseInt(tongTienText.replace(/\D/g, '')) || window.TONG_TIEN_HANG;
+                if (typeof capNhatQrCode === 'function') {
+                    capNhatQrCode(soTien);
                 }
             }
         });

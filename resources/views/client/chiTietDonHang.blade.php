@@ -280,7 +280,7 @@
                 default               => 'badge-cho-xu-ly',
             };
             $lichSuThanhToan = $donHang->lichSuThanhToan;
-            $badgeTT = ($lichSuThanhToan->trang_thai_thanh_toan ?? null) === 'Đã thanh toán' ? 'badge-da-tt' : 'badge-chua-tt';
+            $badgeTT = $lichSuThanhToan->trang_thai_thanh_toan === 'Đã thanh toán' ? 'badge-da-tt' : 'badge-chua-tt';
             
             $groupedItems = $donHang->ctDonHangs->groupBy('id_san_pham');
             $tongTienGoc = $donHang->ctDonHangs->sum(fn($ct) => $ct->gia * $ct->so_luong);
@@ -305,11 +305,11 @@
             </div>
             <div class="info-row">
                 <span class="label">Trạng thái thanh toán:</span>
-                <span class="value"><span class="badge {{ $badgeTT }}">{{ $lichSuThanhToan->trang_thai_thanh_toan ?? null }}</span></span>
+                <span class="value"><span class="badge {{ $badgeTT }}">{{ $lichSuThanhToan->trang_thai_thanh_toan }}</span></span>
             </div>
             <div class="info-row">
                 <span class="label">Phương thức thanh toán:</span>
-                <span class="value">{{ ($lichSuThanhToan->pt_thanh_toan ?? null) === 'ONLINE' ? 'Chuyển khoản VietQR' : 'Tiền mặt (COD)' }}</span>
+                <span class="value">{{ $lichSuThanhToan->pt_thanh_toan === 'ONLINE' ? 'Chuyển khoản VietQR' : 'Tiền mặt (COD)' }}</span>
             </div>
         </div>
 
@@ -339,17 +339,16 @@
 
             @foreach($groupedItems as $items)
                 @php
-                    $ct = $items->first();
+                    $item = $items->first();
                     $totalQty = $items->sum('so_luong');
                     $totalPrice = $items->sum(fn($item) => $item->gia * $item->so_luong);
-                    $unitPrice = $totalQty > 0 ? $totalPrice / $totalQty : $ct->gia;
                 @endphp
                 <div class="order-item">
-                    <img src="{{ asset('uploads/' . ($ct->sanPham->anh ?? 'default.jpg')) }}" alt="{{ $ct->sanPham->ten ?? 'Sản phẩm' }}">
+                    <img src="{{ asset('uploads/' . $item->sanPham->anh) }}" alt="{{ $item->sanPham->ten }}">
                     <div class="order-item-info">
-                        <div class="ten">{{ $ct->sanPham->ten ?? 'Sản phẩm không còn tồn tại' }}</div>
+                        <div class="ten">{{ $item->sanPham->ten }}</div>
                         <div class="qty">Số lượng: {{ $totalQty }}</div>
-                        <div class="don-gia">Đơn giá: {{ number_format($unitPrice, 0, ',', '.') }}đ</div>
+                        <div class="don-gia">Đơn giá: {{ number_format($item->gia, 0, ',', '.') }}đ</div>
                     </div>
                     <div class="order-item-price">{{ number_format($totalPrice, 0, ',', '.') }}đ</div>
                 </div>
@@ -364,14 +363,14 @@
                 @if($donHang->ma_khuyen_mai)
                     <div class="summary-row discount">
                         <span><i class="fa-solid fa-ticket"></i> Mã giảm giá (<span class="badge badge-voucher">{{ $donHang->ma_khuyen_mai }}</span>):</span>
-                        <span>-{{ number_format($donHang->tien_giam ?? 0, 0, ',', '.') }}đ</span>
+                        <span>-{{ number_format($donHang->tien_giam, 0, ',', '.') }}đ</span>
                     </div>
                 @endif
 
                 <div class="summary-row">
                     <span>Phí vận chuyển:</span>
-                    <span style="color: {{ ($donHang->phi_van_chuyen ?? 0) == 0 ? '#16a34a' : 'inherit' }};">
-                        {{ ($donHang->phi_van_chuyen ?? 0) == 0 ? 'Miễn phí (Freeship)' : number_format($donHang->phi_van_chuyen, 0, ',', '.') . 'đ' }}
+                    <span style="color: {{ $donHang->phi_van_chuyen == 0 ? '#16a34a' : 'inherit' }};">
+                        {{ $donHang->phi_van_chuyen == 0 ? 'Miễn phí (Freeship)' : number_format($donHang->phi_van_chuyen, 0, ',', '.') . 'đ' }}
                     </span>
                 </div>
 
@@ -382,7 +381,7 @@
             </div>
         </div>
 
-        @if(in_array($lichSuThanhToan->pt_thanh_toan ?? null, ['ONLINE', 'Banking']) && ($lichSuThanhToan->trang_thai_thanh_toan ?? null) !== 'Đã thanh toán' && $lichSuThanhToan->ma_chuyen_khoan && $donHang->trang_thai !== 'Đã hủy')
+        @if($lichSuThanhToan->pt_thanh_toan === 'ONLINE' && $lichSuThanhToan->trang_thai_thanh_toan !== 'Đã thanh toán' && $lichSuThanhToan->ma_chuyen_khoan && $donHang->trang_thai !== 'Đã hủy')
             @php
                 $qrUrl = "https://img.vietqr.io/image/MB-0368334112-compact2.png?amount={$donHang->tong_tien}&addInfo={$lichSuThanhToan->ma_chuyen_khoan}&accountName=" . urlencode("NGUYEN HUY PHUC");
             @endphp

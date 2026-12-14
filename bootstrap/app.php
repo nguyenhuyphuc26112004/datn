@@ -13,7 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Đăng ký alias 'admin_or_staff' khớp với đặt tên trong web.php
         $middleware->alias([
             'admin_or_staff' => CheckAdminOrStaff::class,
         ]);
